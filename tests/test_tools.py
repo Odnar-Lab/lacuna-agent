@@ -42,7 +42,7 @@ class ToolTests(Base):
         self.assertEqual(tools.classify("write_file", {"path": sysfile}, self.ctx(3))[0], "ask")
 
     def test_path_limits(self):
-        outside = r"C:\Windows\win.ini" if plat.IS_WIN else os.path.join(os.path.dirname(os.path.abspath(__file__)), "test_core.py")
+        outside = r"C:\Windows\win.ini" if plat.IS_WIN else os.path.abspath(__file__)
         ok, out = tools.execute("read_file", {"path": outside}, self.ctx(2))
         self.assertFalse(ok)
         self.assertIn("außerhalb", out)

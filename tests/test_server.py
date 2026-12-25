@@ -379,7 +379,7 @@ class ImportPathTests(unittest.TestCase):
     def test_every_relative_import_points_to_something(self):
         import ast
         import glob
-        import importlib
+        import importlib.util
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         files = glob.glob(os.path.join(root, "lacuna", "**", "*.py"), recursive=True)
         self.assertGreater(len(files), 30)
@@ -395,7 +395,8 @@ class ImportPathTests(unittest.TestCase):
                 for alias in node.names:
                     with self.subTest(file=os.path.relpath(path, root), name=alias.name):
                         if not hasattr(module, alias.name):
-                            importlib.import_module(module.__name__ + "." + alias.name)
+                            # nur suchen, nicht laden: appcontainer.py läuft nur unter Windows
+                            self.assertIsNotNone(importlib.util.find_spec(module.__name__ + "." + alias.name))
 
 
 if __name__ == "__main__":
