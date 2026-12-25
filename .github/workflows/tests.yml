@@ -1,0 +1,37 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]      # macOS: eigener Lauf von Hand, siehe tests-macos.yml
+        python: ["3.10", "3.12", "3.14"]
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Sandbox-Pakete (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bubblewrap passt
+          # Ubuntu 24.04 sperrt Benutzer-Namensräume; auf dem Wegwerf-Rechner der CI ist das Aufheben unbedenklich
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          echo "LACUNA_SANDBOX_TEST=1" >> "$GITHUB_ENV"
+      - name: Unit tests
+        run: python -X utf8 -m unittest discover -s tests -v
+      - name: Translation check
+        run: python -X utf8 tests/check_i18n.py

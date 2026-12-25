@@ -1,0 +1,21 @@
+﻿Lacuna Agent: Du brauchst nur EINE Datei.
+
+Windows:  Doppelklick auf  Installieren.cmd
+macOS:    Doppelklick auf  Installieren.command
+Linux:    Doppelklick auf  installieren.sh  und „Ausführen“ wählen
+          (oder im Terminal:  sh installieren.sh)
+
+Die Endung .cmd ist nur für Windows. Alle anderen Dateien in diesem Ordner kannst du ignorieren.
+Danach startest du Lacuna Agent über das Symbol im Startmenü bzw. Anwendungsmenü oder auf dem Desktop.
+
+------------------------------------------------------------
+
+Lacuna Agent: you only need ONE file.
+
+Windows:  double-click  Installieren.cmd
+macOS:    double-click  Installieren.command
+Linux:    double-click  installieren.sh  and choose "Run"
+          (or in a terminal:  sh installieren.sh)
+
+Files ending in .cmd are for Windows only. You can ignore all other files in this folder.
+Afterwards, start Lacuna Agent from its icon in the start menu / application menu or on the desktop.

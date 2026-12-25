@@ -1,0 +1,37 @@
+name: Release
+
+# Läuft bei einem Tag wie v0.4.0. Es entsteht nur ein ENTWURF, veröffentlicht wird von Hand.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tests
+        run: |
+          python -X utf8 -m unittest discover -s tests
+          python -X utf8 tests/check_i18n.py
+      - name: Paket bauen (prüft auch, dass Tag und Version zusammenpassen)
+        run: python tools/build_release.py --tag "${GITHUB_REF_NAME}"
+      - name: Release-Entwurf anlegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          PRE=""
+          case "${GITHUB_REF_NAME}" in *-*) PRE="--prerelease" ;; esac
+          sed "s/VERSION/${GITHUB_REF_NAME#v}/g" .github/release-notes.md > notes.md
+          FILES="dist/*.zip dist/SHA256SUMS.txt docs/LacunaAgent-Handbuch.pdf"
+          [ -f docs/LacunaAgent-Manual.pdf ] && FILES="$FILES docs/LacunaAgent-Manual.pdf"
+          gh release create "${GITHUB_REF_NAME}" $FILES \
+            --draft $PRE --title "Lacuna Agent ${GITHUB_REF_NAME#v}" --notes-file notes.md

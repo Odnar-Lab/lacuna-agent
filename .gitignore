@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.venv/
+*.log
+*.part
+*.gguf
+config.json
+audit.log
+.claude/
+_intern/
+dist/
+CLAUDE.md
+*.zip
+.DS_Store
+Thumbs.db
