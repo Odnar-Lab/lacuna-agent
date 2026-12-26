@@ -618,6 +618,16 @@ class Manager:
             except OSError:
                 pass
 
+    def kill(self) -> None:
+        """Beendet den eigenen Server sofort und wartet auf nichts, auch nicht auf die Sperre: Sie kann gerade ein Start halten.
+        Eine laufende Anfrage bricht damit ab. Aufräumen übernimmt danach stop()."""
+        p = self.proc
+        if p and p.poll() is None:
+            try:
+                p.kill()
+            except OSError:      # hat sich im selben Moment selbst beendet
+                pass
+
     def _kill_leftover(self) -> None:
         """Server, den ein früherer (abgestürzter) Lacuna Agent gestartet hat: nur beenden, wenn es wirklich llama-server ist."""
         try:

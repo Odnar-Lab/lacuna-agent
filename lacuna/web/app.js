@@ -70,7 +70,7 @@ async function offerSandbox() {
   localStorage.setItem('sbOffer_' + ag.id, '1');
   const yes = await dialog((close) => [
     h('h2', {}, t('Auf den Arbeitsordner beschränken?')),
-    h('p', {}, t('Befehle laufen in diesem Chat jetzt ohne Rückfrage. Mit der Sandbox sehen Befehle und Datei-Werkzeuge nur die Ordner des Agenten, und Befehle haben kein Internet.')),
+    h('p', {}, t('Solche Befehle laufen in diesem Chat jetzt ohne Rückfrage. Mit der Sandbox sehen Befehle und Datei-Werkzeuge nur die Ordner des Agenten, und Befehle haben kein Internet.')),
     h('div', { class: 'row', style: 'justify-content:flex-end;gap:8px;margin-top:14px' },
       h('button', { class: 'btn', onclick: () => close(false) }, t('Ohne Sandbox')),
       h('button', { class: 'btn primary', onclick: () => close(true) }, t('Sandbox einschalten')))]);
@@ -1319,7 +1319,7 @@ function attach(runId, msgs, status, meter, setBusy, ag) {
           h('span', { class: 'small' }, e.reason ? t('Achtung ({0}): ', e.reason) : t('Freigabe nötig: '), h('b', {}, e.summary)),
           h('span', { class: 'muted small' }, t('Enter = erlauben, Esc = ablehnen (bei leerem Eingabefeld)')),
           h('button', { class: 'btn small primary', onclick: () => decide(true, false) }, e.outside ? (e.name === 'run_command' ? t('Einmal außerhalb ausführen') : t('Einmal außerhalb erlauben')) : t('Erlauben')),
-          e.reason ? null : h('button', { class: 'btn small', onclick: () => { decide(true, true); if (e.name === 'run_command') offerSandbox(); }, title: t('Dieses Werkzeug in diesem Chat künftig ohne Rückfrage erlauben') }, t('Immer erlauben (dieser Chat)')),
+          e.reason ? null : h('button', { class: 'btn small', onclick: () => { decide(true, true); if (e.name === 'run_command') offerSandbox(); }, title: (e.kinds || []).length ? t('Gilt in diesem Chat für diese Befehle im Arbeitsordner, auch mit anderen Angaben. Löschen außerhalb, Systempfade und Internet fragen weiter nach.') : e.name === 'run_command' ? t('Genau diesen Befehl in diesem Chat künftig ohne Rückfrage erlauben') : t('Dieses Werkzeug in diesem Chat künftig ohne Rückfrage erlauben') }, (e.kinds || []).length ? t('Immer erlauben: {0}', e.kinds.join(', ')) : e.name === 'run_command' ? t('Diesen Befehl immer erlauben (dieser Chat)') : t('Immer erlauben (dieser Chat)')),
           h('button', { class: 'btn small danger', onclick: () => decide(false, false) }, t('Ablehnen'))));
         break;
       }

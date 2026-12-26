@@ -51,7 +51,7 @@
   <h1 class="first logo"><img src="images/logo.png" alt="Lacuna Agent"></h1>
   <p><b>Manual and Guide</b></p>
   <p>Features, usage and safety<br>for Windows, macOS and Linux</p>
-  <p class="small">Version 0.6.0 · December 2026</p>
+  <p class="small">Version 0.6.1 · December 2026</p>
 </div>
 
 <h2 class="nobreak">Contents</h2>
@@ -240,7 +240,7 @@
   <li>the <b>purpose</b> in one sentence, which the agent words itself,</li>
   <li>for files the content, for changes what is being replaced.</li>
 </ul>
-<p>You have three options: <b>Allow</b> (<kbd>Enter</kbd>), <b>Deny</b> (<kbd>Esc</kbd>, as long as the input field is empty) or <b>Always allow (this chat)</b>. The last one applies only to this tool and only in this chat. For dangerous commands, system paths and unfamiliar web addresses, this button is deliberately missing: they ask every time.</p>
+<p>You have three options: <b>Allow</b> (<kbd>Enter</kbd>), <b>Deny</b> (<kbd>Esc</kbd>, as long as the input field is empty) or <b>Always allow (this chat)</b>. The last one applies only to this tool and only in this chat, and for commands only to the kind of command shown on the button (for example <code>git status</code>, also with other arguments), and only in the workspace. Commands with paths outside it or embedded program text are only allowed word for word. Internet access asks every time in chats with private data. For dangerous commands, system paths and unfamiliar web addresses, this button is deliberately missing: they ask every time.</p>
 
 <figure>
   <img src="images/04-freigabe.png" alt="Question before writing a file">
@@ -411,6 +411,7 @@
 <p>Lacuna Agent checks every command for patterns that can cause damage and then <b>always</b> asks, even in level 3 and never with "Always allow". These include:</p>
 <ul>
   <li>recursive deletion and formatting (<code>Remove-Item -Recurse</code>, <code>rm -rf</code>, <code>format</code>, <code>mkfs</code>, <code>dd</code>),</li>
+  <li>deleting or moving outside the workspace or with an unclear target (inside it, a level 3 agent works freely),</li>
   <li>shutting down and restarting,</li>
   <li>changes to the registry, users, services, firewall and scheduled tasks,</li>
   <li>privilege escalation (<code>sudo</code>, <code>-Verb RunAs</code>) and ending processes (<code>kill</code>, <code>pkill</code>),</li>
@@ -420,7 +421,7 @@
   <li>encoded commands (<code>powershell -EncodedCommand</code>, <code>base64 -d | sh</code>), because nobody can see what they contain,</li>
   <li>commands that name the <code>.ssh</code> folder.</li>
 </ul>
-<p>Write access to <b>system paths</b> also asks: on Windows <code>Windows</code>, <code>Programme</code> and <code>ProgramData</code>, on macOS and Linux <code>/etc</code>, <code>/usr</code>, <code>/bin</code>, <code>/System</code>, autostart folders and shell startup files such as <code>.bashrc</code>, and on every system the Lacuna Agent program folder, <code>.gitconfig</code> and <code>.git</code> folders (Git runs scripts stored there).</p>
+<p>Write access to <b>system paths</b> also asks, including when a command writes there: on Windows <code>Windows</code>, <code>Programme</code> and <code>ProgramData</code>, on macOS and Linux <code>/etc</code>, <code>/usr</code>, <code>/bin</code>, <code>/System</code>, autostart folders and shell startup files such as <code>.bashrc</code>, and on every system the Lacuna Agent program folder, <code>.gitconfig</code> and <code>.git</code> folders (Git runs scripts stored there).</p>
 <p>The <code>.ssh</code> folder in your user folder is <b>off limits</b> for the file tools in every permission level: no reading, searching or writing. Commands that name it ask first. A script that assembles the path itself is not caught.</p>
 <p>The file tools open Windows network folders (<code>\\computer\folder</code>) only if you add them to the agent as working folder or additional folder. Otherwise a foreign page could trick the agent into sending your Windows sign-in to a foreign computer.</p>
 

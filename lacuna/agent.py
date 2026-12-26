@@ -815,7 +815,7 @@ def _run_tool(run: Run, chat: dict, agent: dict, ctx: tools.Ctx, allowed_names: 
         out = tr("Das Werkzeug „{0}“ ist für diesen Agenten nicht verfügbar.", name)
     else:
         verdict, why = tools.classify(name, args, ctx)
-        if verdict == "ask" and not why and name in chat.get("always_allow", []):
+        if verdict == "ask" and not why and set(tools.always_keys(name, args, ctx)) <= set(chat.get("always_allow", [])):
             verdict = "auto"
         allowed = verdict == "auto"
         if verdict == "deny":
@@ -828,7 +828,7 @@ def _run_tool(run: Run, chat: dict, agent: dict, ctx: tools.Ctx, allowed_names: 
         elif verdict == "ask":
             pend = {"ev": threading.Event(), "allow": False, "always": False}
             run.pending[tc["id"]] = pend
-            run.emit("approval", call_id=tc["id"], name=name, summary=summary, detail=detail, reason=why,
+            run.emit("approval", call_id=tc["id"], name=name, summary=summary, detail=detail, reason=why, kinds=tools.always_kinds(name, args, ctx),
                      purpose=str(args.get("purpose") or "").strip()[:600],
                      outside=(name == "run_command" or (ctx.perm == 3 and "path" in tools.SPECS[name][3]))
                              and tools.wants_outside(args, ctx.agent))
@@ -839,7 +839,8 @@ def _run_tool(run: Run, chat: dict, agent: dict, ctx: tools.Ctx, allowed_names: 
             run.pending.pop(tc["id"], None)
             allowed = pend["allow"] and not run.stop.is_set()
             if allowed and pend["always"] and not why:
-                chat.setdefault("always_allow", []).append(name)
+                known = chat.setdefault("always_allow", [])
+                known += [k for k in tools.always_keys(name, args, ctx) if k not in known]
             store.audit("approval", chat=chat["id"], agent=agent["name"], tool=name, allowed=allowed,
                         remote=run.remote)
             if not allowed:

@@ -51,7 +51,7 @@
   <h1 class="first logo"><img src="bilder/logo.png" alt="Lacuna Agent"></h1>
   <p><b>Handbuch und Anleitung</b></p>
   <p>Funktionen, Bedienung und Sicherheit<br>für Windows, macOS und Linux</p>
-  <p class="small">Version 0.6.0 · Dezember 2026</p>
+  <p class="small">Version 0.6.1 · Dezember 2026</p>
 </div>
 
 <h2 class="nobreak">Inhalt</h2>
@@ -240,7 +240,7 @@
   <li>den <b>Zweck</b> in einem Satz, den der Agent selbst formuliert,</li>
   <li>bei Dateien den Inhalt, bei Änderungen was ersetzt wird.</li>
 </ul>
-<p>Du hast drei Möglichkeiten: <b>Erlauben</b> (<kbd>Enter</kbd>), <b>Ablehnen</b> (<kbd>Esc</kbd>, solange das Eingabefeld leer ist) oder <b>Immer erlauben (dieser Chat)</b>. Das Letzte gilt nur für dieses Werkzeug und nur in diesem Chat. Bei gefährlichen Befehlen, Systempfaden und fremden Webadressen fehlt dieser Knopf absichtlich: Sie fragen jedes Mal nach.</p>
+<p>Du hast drei Möglichkeiten: <b>Erlauben</b> (<kbd>Enter</kbd>), <b>Ablehnen</b> (<kbd>Esc</kbd>, solange das Eingabefeld leer ist) oder <b>Immer erlauben (dieser Chat)</b>. Das Letzte gilt nur für dieses Werkzeug und nur in diesem Chat, bei Befehlen nur für die Befehlsart, die auf dem Knopf steht (zum Beispiel <code>git status</code>, auch mit anderen Angaben), und nur im Arbeitsordner. Befehle mit Pfaden außerhalb oder eingebettetem Programmtext gibst du nur wortgleich frei. Internetzugriffe fragen in Chats mit privaten Daten jedes Mal. Bei gefährlichen Befehlen, Systempfaden und fremden Webadressen fehlt dieser Knopf absichtlich: Sie fragen jedes Mal nach.</p>
 
 <figure>
   <img src="bilder/04-freigabe.png" alt="Rückfrage vor dem Schreiben einer Datei">
@@ -411,6 +411,7 @@
 <p>Lacuna Agent prüft jeden Befehl auf Muster, die Schaden anrichten können, und fragt dann <b>immer</b> nach, auch in Klasse 3 und nie mit „Immer erlauben“. Dazu gehören:</p>
 <ul>
   <li>rekursives Löschen und Formatieren (<code>Remove-Item -Recurse</code>, <code>rm -rf</code>, <code>format</code>, <code>mkfs</code>, <code>dd</code>),</li>
+  <li>Löschen oder Verschieben außerhalb des Arbeitsordners oder mit unklarem Ziel (innerhalb arbeitet ein Agent der Klasse 3 frei),</li>
   <li>Herunterfahren und Neustarten,</li>
   <li>Änderungen an der Registry, an Benutzern, Diensten, Firewall und geplanten Aufgaben,</li>
   <li>Rechteerhöhung (<code>sudo</code>, <code>-Verb RunAs</code>) und Prozesse beenden (<code>kill</code>, <code>pkill</code>),</li>
@@ -420,7 +421,7 @@
   <li>kodiert übergebene Befehle (<code>powershell -EncodedCommand</code>, <code>base64 -d | sh</code>), weil niemand sehen kann, was darin steht,</li>
   <li>Befehle, die den Ordner <code>.ssh</code> nennen.</li>
 </ul>
-<p>Ebenso fragen Schreibzugriffe auf <b>Systempfade</b> nach: unter Windows <code>Windows</code>, <code>Programme</code> und <code>ProgramData</code>, unter macOS und Linux <code>/etc</code>, <code>/usr</code>, <code>/bin</code>, <code>/System</code>, Autostart-Ordner und Shell-Startdateien wie <code>.bashrc</code>, auf allen Systemen außerdem der Programmordner von Lacuna Agent, <code>.gitconfig</code> und <code>.git</code>-Ordner (Git führt dort abgelegte Skripte aus).</p>
+<p>Ebenso fragen Schreibzugriffe auf <b>Systempfade</b> nach, auch wenn ein Befehl dorthin schreibt: unter Windows <code>Windows</code>, <code>Programme</code> und <code>ProgramData</code>, unter macOS und Linux <code>/etc</code>, <code>/usr</code>, <code>/bin</code>, <code>/System</code>, Autostart-Ordner und Shell-Startdateien wie <code>.bashrc</code>, auf allen Systemen außerdem der Programmordner von Lacuna Agent, <code>.gitconfig</code> und <code>.git</code>-Ordner (Git führt dort abgelegte Skripte aus).</p>
 <p>Der Ordner <code>.ssh</code> in deinem Benutzerordner ist für die Dateiwerkzeuge aller Rechteklassen <b>gesperrt</b>: kein Lesen, Durchsuchen oder Schreiben. Befehle, die ihn nennen, fragen nach. Ein Skript, das den Pfad selbst zusammensetzt, wird davon nicht erfasst.</p>
 <p>Windows-Netzwerkordner (<code>\\rechner\ordner</code>) öffnen die Dateiwerkzeuge nur, wenn du sie beim Agenten als Arbeitsordner oder zusätzlichen Ordner einträgst. Sonst könnte eine fremde Seite den Agenten dazu bringen, deine Windows-Anmeldung an einen fremden Rechner zu schicken.</p>
 

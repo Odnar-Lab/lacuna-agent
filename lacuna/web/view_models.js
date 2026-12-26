@@ -277,6 +277,16 @@ function store_exe() { return S.config.llama.server_exe || ''; }
 
 let optPrev = null;
 const OPT_UI = {};            // Protokollfeld je Modellkarte: nur die Karte des optimierten Modells zeigt Protokoll und Abbrechen
+// Abbrechen: sofort sichtbar reagieren und in kurzen Abständen nachfragen, statt auf die nächste regelmäßige Abfrage zu warten.
+async function cancelOpt(btn) {
+  btn.disabled = true; btn.textContent = t('Wird abgebrochen …');
+  await act(async () => {
+    await api('POST', '/api/optimize/cancel', {});
+    for (let i = 0; i < 50 && optPrev === 'running'; i++) { await new Promise((r) => setTimeout(r, 150)); await pollOpt(); }
+  });
+  await pollOpt().catch(() => {});      // Schlug der Aufruf fehl, ist der Knopf danach wieder benutzbar
+}
+
 async function pollOpt() {
   const st = await api('GET', '/api/optimize/status');
   const was = optPrev; optPrev = st.state;
@@ -290,7 +300,7 @@ async function pollOpt() {
     log.style.display = mine && st.log.length ? '' : 'none';
     const b = document.querySelector('[data-optbtn="' + id + '"]'), c = document.querySelector('[data-optcancel="' + id + '"]');
     if (b) { b.disabled = run; b.textContent = run && mine ? t('⚡ Optimierung läuft …') : t('⚡ Automatisch optimieren'); }
-    if (c) c.style.display = run && mine ? '' : 'none';
+    if (c) { c.style.display = run && mine ? '' : 'none'; c.disabled = !!st.cancelling; c.textContent = st.cancelling ? t('Wird abgebrochen …') : t('Optimierung abbrechen'); }
   }
   // Nur beim Übergang "läuft" → "fertig" einmal neu zeichnen, damit das Ergebnis in der Karte steht.
   if (was === 'running' && st.state !== 'running') {
@@ -377,7 +387,7 @@ function modelCard(m, gpu) {
         toast(t('Gespeichert. Gilt beim nächsten Start des Modells.')); await reload(); }) }, t('Speichern')),
         h('button', { class: 'btn', 'data-optbtn': m.id, title: t('Testet mit dem echten Modell die besten Werte für diesen Rechner. Dauert 10 bis 30 Minuten, den Rechner in der Zeit möglichst in Ruhe lassen.'),
           onclick: () => act(async () => { log.dataset.done = ''; await api('POST', '/api/optimize/start', { model: m.id, ctx: $('o-ctx').value, reserve_mb: $('o-res').value, try_mtp: m.nextn ? $('o-mtp').checked : false }); pollOpt(); }) }, t('⚡ Automatisch optimieren')),
-        h('button', { class: 'btn danger', 'data-optcancel': m.id, style: 'display:none', onclick: () => act(() => api('POST', '/api/optimize/cancel', {})) }, t('Optimierung abbrechen')),
+        h('button', { class: 'btn danger', 'data-optcancel': m.id, style: 'display:none', onclick: (ev) => cancelOpt(ev.currentTarget) }, t('Optimierung abbrechen')),
         h('button', { class: 'btn', onclick: () => togglePanel() }, t('Schließen'))),
       log].filter((x) => x != null));
     pollOpt();

@@ -300,6 +300,7 @@ I18N.add({
   '⚡ Automatisch optimieren': '⚡ Optimize automatically',
   '⚡ Optimierung läuft …': '⚡ Optimizing …',
   'Optimierung abbrechen': 'Cancel optimization',
+  'Wird abgebrochen …': 'Cancelling …',
   'Höchster Kontext beim Optimieren (leer = automatisch)': 'Maximum context when optimizing (empty = automatic)',
   'MTP beim Optimieren ebenfalls testen': 'Also test MTP when optimizing',
   'Testet mit dem echten Modell die besten Werte für diesen Rechner. Dauert 10 bis 30 Minuten, den Rechner in der Zeit möglichst in Ruhe lassen.': 'Tests the best settings for this computer with the real model. Takes 10 to 30 minutes; please leave the computer alone meanwhile.',

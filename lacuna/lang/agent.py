@@ -209,6 +209,8 @@ EN = {
     "gefährlicher Befehl": "dangerous command",
     "Datenordner von Lacuna Agent": "Lacuna Agent data folder",
     "Systempfad": "system path",
+    "löscht oder verschiebt Dateien außerhalb des Arbeitsordners": "deletes or moves files outside the workspace",
+    "löscht oder verschiebt Dateien, das Ziel ist nicht eindeutig": "deletes or moves files, the target is unclear",
     "Befehl ausführen": "Run command",
     "Datei schreiben: {0}": "Write file: {0}",
     "Datei ändern: {0}": "Edit file: {0}",

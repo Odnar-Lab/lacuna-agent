@@ -219,7 +219,6 @@ def _stop_heavy() -> None:
     laufende Messung sofort endet. Es wird nichts gespeichert. Ein Download darf zu Ende laufen."""
     if optimize.OPTIMIZER.state == "running":
         optimize.OPTIMIZER.stop()
-        llama.MANAGER.stop()
 
 
 def _quit_when_idle(poll: float = 2.0) -> None:

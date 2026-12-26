@@ -2,6 +2,16 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [0.6.1] - 2026-12-26
+
+### Geändert
+- „Immer erlauben“ gilt bei Befehlen für die Befehlsart, die auf dem Knopf steht (zum Beispiel `git status`, auch mit anderen Angaben), nicht mehr für alle Befehle im Chat. Eine Befehlskette läuft frei, wenn jeder Teil erlaubt ist. Pfade außerhalb des Arbeitsordners und Programmtext in der Zeile gelten nur wortgleich, Internetzugriffe fragen in Chats mit privaten Daten weiter jedes Mal. Frühere Freigaben für alle Befehle gelten nicht mehr.
+- „Optimierung abbrechen“ wirkt sofort: Die laufende Messung wird beendet, statt ihr Ende abzuwarten, und der Knopf zeigt den Abbruch an.
+
+### Sicherheit
+- Befehle, die außerhalb des Arbeitsordners löschen oder verschieben oder deren Ziel unklar ist, fragen immer nach, auch in Klasse 3. Innerhalb des Arbeitsordners bleibt der Agent frei.
+- Schreibt ein Befehl auf Systempfade, Startdateien wie `.bashrc`, in den Autostart oder in `.git`, fragt er nach. Bisher galt das nur für die Datei-Werkzeuge.
+
 ## [0.6.0] - 2026-12-25
 
 Erste Version unter dem Namen Lacuna Agent. Von Haus aus privat.

@@ -1,6 +1,6 @@
 # Architektur von Lacuna Agent
 
-Stand: Version 0.6.0. Diese Seite ist für Menschen gedacht, die den Code lesen oder ändern wollen. Alle Pfade gelten ab dem Stammordner des Projekts.
+Stand: Version 0.6.1. Diese Seite ist für Menschen gedacht, die den Code lesen oder ändern wollen. Alle Pfade gelten ab dem Stammordner des Projekts.
 
 ## Welche Datei macht was
 
@@ -46,6 +46,8 @@ Dazu `tests/` (Tests je Thema, Gemeinsames in `support.py`; `test_ui.py` und `te
 | Prüfung | Ort |
 |---|---|
 | Rechteklassen, Entscheidung `deny`/`ask`/`auto` | `tools.classify()`; Klasse 1 verbietet Schreiben, Befehle und Browser |
+| Löschen außerhalb der Ordner, Systempfade in Befehlen | `cmdcheck.check()`, aufgerufen von `tools.classify()` |
+| Reichweite von „Immer erlauben“ | `tools.always_keys()`, `cmdcheck.kinds()` |
 | Gefährliche Befehle und Upload-Muster | `tools.DANGEROUS`, geprüft in `tools.classify()` bei `run_command` |
 | Sandbox für Befehle | `tools.t_run_command()` startet über `sandbox.start()`; geht sie nicht, läuft nichts. `outside=true` fragt immer nach (`tools.wants_outside()`). Datei-Werkzeuge: `Ctx.resolve()` |
 | Systempfade und Startdateien beim Schreiben | `tools.PROTECTED`, `tools.AUTOSTART_FILES`, geprüft in `tools.classify()` |

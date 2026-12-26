@@ -54,7 +54,8 @@ class Optimizer:
 
     def status(self) -> dict:
         return {"state": self.state, "log": self.log[-80:], "result": self.result,
-                "error": self.error, "trials": self.trials, "model": self.model_id}
+                "error": self.error, "trials": self.trials, "model": self.model_id,
+                "cancelling": self.state == "running" and self.cancel.is_set()}
 
     def start(self, model_id: str, ctx: int, reserve_mb: int = 900, try_mtp: bool = False) -> None:
         model = llama.find_model(model_id)
@@ -80,6 +81,8 @@ class Optimizer:
                 self.say(tr("Fehler: {0}", e))
             finally:
                 try:
+                    if self.cancel.is_set():
+                        self.mgr.kill()       # falls er erst nach dem Klick gestartet ist
                     self.mgr.stop()
                 finally:                      # erst melden, wenn der Server aus ist: Sonst beendete dieses stop() einen neu gestarteten
                     self.state = end
@@ -88,7 +91,11 @@ class Optimizer:
         self.thread.start()
 
     def stop(self) -> None:
+        """Bricht sofort ab: Der Server wird mitten in der Messung beendet, statt deren Ende abzuwarten (das können Minuten sein)."""
+        if self.state != "running":      # sonst träfe es ein Modell, das gerade für einen Chat läuft
+            return
         self.cancel.set()
+        self.mgr.kill()
 
     # ------------------------------------------------------------ Messung
     def _request(self, reps: int, max_tokens: int) -> dict:
@@ -115,6 +122,8 @@ class Optimizer:
             runs = [self._request(60, 96) for _ in range(3)]
         except Exception as e:      # noqa: BLE001
             return {"ok": False, "error": tr("Messung fehlgeschlagen: {0}", e)}
+        if self.cancel.is_set():
+            raise Cancelled()
         g = hw.gpu(fresh=True) or {}
         return {"ok": True, "gen": statistics.median(r["gen"] for r in runs),      # Median: ein Ausreißer zählt nicht
                 "pp": statistics.median(r["pp"] for r in runs), "vram": llama.used_memory(),
@@ -143,6 +152,8 @@ class Optimizer:
 
     def optimize(self, model: dict, ctx: int, reserve: int, try_mtp: bool) -> dict:
         devs = llama.devices()
+        if self.cancel.is_set():
+            raise Cancelled()
         own = llama.cards(devs)
         apple = plat.is_apple_silicon()
         g = None if apple else hw.combine(own) if devs else hw.graphics()

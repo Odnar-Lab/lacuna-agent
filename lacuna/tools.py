@@ -21,7 +21,7 @@ import subprocess
 import threading
 import time
 
-from . import backups, docs, grep, groups, netguard, plat, render, sandbox, skills, store, websearch
+from . import backups, cmdcheck, docs, grep, groups, netguard, plat, render, sandbox, skills, store, websearch
 from .i18n import tr
 
 MAX_OUT = 12000
@@ -322,6 +322,29 @@ NETWORK = re.compile(
     r"|Net\.(WebClient|Http|Sockets)|\b(urllib|http\.client|smtplib|ftplib)\b|\brequests\.(get|post|put)\b|\bfetch\(", re.I)
 
 
+def _protected(p: str) -> str:
+    """Grund für die Rückfrage, wenn p (voller Pfad) ein Systempfad, eine Startdatei oder Teil der Git-Verwaltung ist."""
+    p = os.path.normcase(p)
+    if any(_within_folder(p, r) for r in PROTECTED) or os.path.basename(p).lower() in AUTOSTART_FILES:
+        return tr("Systempfad")
+    if ".git" in p.lower().split(os.sep):      # Hooks und Einstellungen führt Git beim nächsten Aufruf aus, .git kann auch eine Datei sein
+        return tr("Git-Verwaltungsordner")
+    return ""
+
+
+def always_kinds(name: str, args: dict, ctx) -> list:
+    """Befehlsarten, die „Immer erlauben“ freigibt (steht auf dem Knopf). Leer: das Werkzeug oder genau dieser Befehl."""
+    cmd = str(args.get("command", ""))
+    return cmdcheck.kinds(cmd, ctx.roots) if name == "run_command" and not NETWORK.search(cmd) else []
+
+
+def always_keys(name: str, args: dict, ctx) -> list:
+    """Alles, was freigegeben sein muss, damit der Aufruf ohne Rückfrage läuft. Eine Befehlskette braucht jeden ihrer Teile."""
+    if name != "run_command":
+        return [name]
+    return ["run_command: " + k for k in always_kinds(name, args, ctx)] or ["run_command= " + str(args.get("command", "")).strip()]
+
+
 def wants_outside(args: dict, agent: dict) -> bool:
     """Bittet der Agent um Ausführung außerhalb der Sandbox? Manche Modelle schicken "false" als Text."""
     return bool(agent.get("sandbox")) and args.get("outside") in (True, "true", "True", 1)
@@ -360,6 +383,8 @@ def classify(name: str, args: dict, ctx: Ctx):
             why = why or tr("Schlüsselbund mit Zugangsschlüsseln")
         if wants_outside(args, ctx.agent):
             why = why or tr("außerhalb der Sandbox")
+        if not why and not ctx.boxed:      # in der Sandbox kommt der Befehl ohnehin nicht aus den Ordnern heraus
+            why = cmdcheck.check(cmd, ctx.roots, _expand, _protected)
         if not why and NETWORK.search(cmd) and ctx.chat and netguard.guard_on(ctx.agent) and netguard.is_tainted(ctx.chat):
             why = tr("Befehl mit Netzzugriff in einem Chat mit privaten Daten")
     if name in ("write_file", "edit_file"):
@@ -367,10 +392,7 @@ def classify(name: str, args: dict, ctx: Ctx):
             p = os.path.normcase(os.path.realpath(_full_path(args.get("path"), ctx.roots)))      # wie beim Schreiben selbst
         except PermissionError:
             return "auto", ""            # die Ausführung lehnt ab und meldet dem Modell den Grund
-        if any(_within_folder(p, r) for r in PROTECTED) or os.path.basename(p).lower() in AUTOSTART_FILES:
-            why = tr("Systempfad")
-        elif ".git" in p.lower().split(os.sep):      # Hooks und Einstellungen führt Git beim nächsten Aufruf aus, .git kann auch eine Datei sein
-            why = tr("Git-Verwaltungsordner")
+        why = _protected(p)
         if outside:
             why = tr("außerhalb der Sandbox") + (", " + why if why else "")
     if name == "save_skill":      # auch in Klasse 3: Eine fremde Seite könnte sich sonst dauerhaft in den Anweisungen aller Agenten festsetzen
