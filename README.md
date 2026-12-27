@@ -17,6 +17,10 @@ An agent has a name, a model and one of three permission levels. It can read and
 
 **Manual with screenshots:** [English](docs/LacunaAgent-Manual.html) ([PDF](docs/LacunaAgent-Manual.pdf)) · [Deutsch](docs/LacunaAgent-Handbuch.html) ([PDF](docs/LacunaAgent-Handbuch.pdf)). It explains installation, every function and all safety features for complete beginners. Inside the app it follows the chosen language.
 
+## From your phone, with no bot in between
+
+Your messages travel encrypted straight to your own computer, over your private Tailscale network and protected by a password or access key.
+
 ## Download
 
 1. Open the **[latest release](https://github.com/Odnar-Lab/lacuna-agent/releases/latest)**.
@@ -59,7 +63,7 @@ Then install llama.cpp under *Models* and download a model. Both happen only whe
 - **Optimize button**: measures on your device how many layers fit on the graphics cards and tests thread counts, pinning to the fast cores, batch size and optionally MTP by real speed. Several cards are used together. Without a graphics card the processor is tuned.
 - **Online providers** with an OpenAI-compatible API (for example OpenAI, Gemini, OpenRouter). The agent then shows a notice that data goes to the internet and costs may apply.
 - **Web search** with Brave, DuckDuckGo, SearXNG, Tavily or Google, plus a block list, a character limit and a fixed rule for safe search queries.
-- **Remote access via Tailscale** with a password or access key and a QR code, with no third party in between.
+- **Remote access via Tailscale** with a password or access key and a QR code, with no bot in between.
 - **Update notice** (optional, off by default): checks `api.github.com` for a newer release once a day or on click, sends no data about you and downloads or installs nothing without your consent. If a newer version exists you choose: update automatically (script with checksum and a backup of the old files), by hand, or not at all.
 - **Program window, shortcuts and autostart** on all three systems.
 

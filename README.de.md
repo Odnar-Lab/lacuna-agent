@@ -17,6 +17,10 @@ Ein Agent hat einen Namen, ein Modell und eine von drei Rechteklassen. Er kann D
 
 **Handbuch mit Bildern:** [Deutsch](docs/LacunaAgent-Handbuch.html) ([PDF](docs/LacunaAgent-Handbuch.pdf)) · [English](docs/LacunaAgent-Manual.html) ([PDF](docs/LacunaAgent-Manual.pdf)). Es erklärt Installation, alle Funktionen und alle Sicherheitsfunktionen für komplette Einsteiger. In der App folgt es der gewählten Sprache.
 
+## Vom Handy aus, ohne Bot dazwischen
+
+Deine Nachrichten gehen verschlüsselt direkt an deinen eigenen Rechner, über dein privates Tailscale-Netz und geschützt mit Passwort oder Zugangsschlüssel.
+
 ## Download
 
 1. Öffne das **[neueste Release](https://github.com/Odnar-Lab/lacuna-agent/releases/latest)**.
@@ -59,7 +63,7 @@ Danach unter *Modelle* llama.cpp installieren und ein Modell herunterladen. Beid
 - **Optimieren-Knopf**: misst auf deinem Gerät, wie viele Schichten auf die Grafikkarten passen, und prüft Threadzahlen, die Bindung an schnelle Kerne, die Stapelgröße und optional MTP nach echter Geschwindigkeit. Mehrere Karten werden zusammen genutzt. Ohne Grafikkarte wird der Prozessor eingestellt.
 - **Online-Anbieter** mit OpenAI-kompatibler Schnittstelle (zum Beispiel OpenAI, Gemini, OpenRouter). Beim Agenten steht dann ein Hinweis, dass Daten ins Internet gehen und Kosten entstehen können.
 - **Websuche** mit Brave, DuckDuckGo, SearXNG, Tavily oder Google, dazu Sperrliste, Zeichenlimit und eine feste Regel für sichere Suchanfragen.
-- **Fernzugriff über Tailscale** mit Passwort oder Zugangsschlüssel und QR-Code, ohne Dritte dazwischen.
+- **Fernzugriff über Tailscale** mit Passwort oder Zugangsschlüssel und QR-Code, ohne Bot dazwischen.
 - **Update-Hinweis** (optional, standardmäßig aus): fragt bei `api.github.com` einmal täglich oder auf Klick nach einer neueren Version, sendet keine Daten über dich und lädt oder installiert nichts ohne deine Zustimmung. Bei einer neueren Version wählst du: automatisch aktualisieren (Skript mit Prüfsumme und Sicherung der alten Dateien), von Hand oder nicht.
 - **Programmfenster, Verknüpfungen und Autostart** auf allen drei Systemen.
 
