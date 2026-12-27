@@ -53,7 +53,8 @@ class CancelTests(unittest.TestCase):
         self.assertFalse(o.status()["cancelling"])
 
     def test_during_a_measurement(self):
-        self.cancel_during(200, lambda m: "Anfrage" in m.log_tail())
+        # ganze Zeile: Die protokollierte Startzeile enthält den Quelltext des Servers und damit das Wort auch schon
+        self.cancel_during(200, lambda m: "Anfrage" in m.log_tail().splitlines())
 
     def test_while_the_model_is_loading(self):
         self.cancel_during(503, lambda m: m.proc is not None and m._probe_health(1) == "loading")
