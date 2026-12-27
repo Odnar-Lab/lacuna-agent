@@ -46,7 +46,7 @@ Dazu `tests/` (Tests je Thema, Gemeinsames in `support.py`; `test_ui.py` und `te
 | Prüfung | Ort |
 |---|---|
 | Rechteklassen, Entscheidung `deny`/`ask`/`auto` | `tools.classify()`; Klasse 1 verbietet Schreiben, Befehle und Browser |
-| Löschen außerhalb der Ordner, Systempfade in Befehlen | `cmdcheck.check()`, aufgerufen von `tools.classify()` |
+| Löschen und Überschreiben außerhalb der Ordner, Systempfade in Befehlen | `cmdcheck.check()`, aufgerufen von `tools.classify()` |
 | Reichweite von „Immer erlauben“ | `tools.always_keys()`, `cmdcheck.kinds()` |
 | Gefährliche Befehle und Upload-Muster | `tools.DANGEROUS`, geprüft in `tools.classify()` bei `run_command` |
 | Sandbox für Befehle | `tools.t_run_command()` startet über `sandbox.start()`; geht sie nicht, läuft nichts. `outside=true` fragt immer nach (`tools.wants_outside()`). Datei-Werkzeuge: `Ctx.resolve()` |

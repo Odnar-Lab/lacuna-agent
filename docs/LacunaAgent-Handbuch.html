@@ -411,7 +411,7 @@
 <p>Lacuna Agent prüft jeden Befehl auf Muster, die Schaden anrichten können, und fragt dann <b>immer</b> nach, auch in Klasse 3 und nie mit „Immer erlauben“. Dazu gehören:</p>
 <ul>
   <li>rekursives Löschen und Formatieren (<code>Remove-Item -Recurse</code>, <code>rm -rf</code>, <code>format</code>, <code>mkfs</code>, <code>dd</code>),</li>
-  <li>Löschen oder Verschieben außerhalb des Arbeitsordners oder mit unklarem Ziel (innerhalb arbeitet ein Agent der Klasse 3 frei),</li>
+  <li>Löschen, Verschieben, Umbenennen oder Ändern vorhandener Dateien außerhalb des Arbeitsordners (auch mit <code>robocopy</code>) oder mit unklarem Ziel (innerhalb arbeitet ein Agent der Klasse 3 frei; erkannt werden übliche Befehle, nicht jedes Skript),</li>
   <li>Herunterfahren und Neustarten,</li>
   <li>Änderungen an der Registry, an Benutzern, Diensten, Firewall und geplanten Aufgaben,</li>
   <li>Rechteerhöhung (<code>sudo</code>, <code>-Verb RunAs</code>) und Prozesse beenden (<code>kill</code>, <code>pkill</code>),</li>

@@ -411,7 +411,7 @@
 <p>Lacuna Agent checks every command for patterns that can cause damage and then <b>always</b> asks, even in level 3 and never with "Always allow". These include:</p>
 <ul>
   <li>recursive deletion and formatting (<code>Remove-Item -Recurse</code>, <code>rm -rf</code>, <code>format</code>, <code>mkfs</code>, <code>dd</code>),</li>
-  <li>deleting or moving outside the workspace or with an unclear target (inside it, a level 3 agent works freely),</li>
+  <li>deleting, moving, renaming or changing existing files outside the workspace (also with <code>robocopy</code>) or with an unclear target (inside it, a level 3 agent works freely; common commands are recognised, not every script),</li>
   <li>shutting down and restarting,</li>
   <li>changes to the registry, users, services, firewall and scheduled tasks,</li>
   <li>privilege escalation (<code>sudo</code>, <code>-Verb RunAs</code>) and ending processes (<code>kill</code>, <code>pkill</code>),</li>

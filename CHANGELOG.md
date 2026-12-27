@@ -9,7 +9,7 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen 
 - „Optimierung abbrechen“ wirkt sofort: Die laufende Messung wird beendet, statt ihr Ende abzuwarten, und der Knopf zeigt den Abbruch an.
 
 ### Sicherheit
-- Befehle, die außerhalb des Arbeitsordners löschen oder verschieben oder deren Ziel unklar ist, fragen immer nach, auch in Klasse 3. Innerhalb des Arbeitsordners bleibt der Agent frei.
+- Befehle, die außerhalb des Arbeitsordners löschen, verschieben, umbenennen oder vorhandene Dateien ändern (auch mit `robocopy`) oder deren Ziel unklar ist, fragen nach, auch in Klasse 3. Innerhalb des Arbeitsordners bleibt der Agent frei. Erkannt werden übliche Befehle; ein Programm oder Skript kann die Prüfung umgehen, dagegen hilft die Sandbox.
 - Schreibt ein Befehl auf Systempfade, Startdateien wie `.bashrc`, in den Autostart oder in `.git`, fragt er nach. Bisher galt das nur für die Datei-Werkzeuge.
 
 ## [0.6.0] - 2026-12-25

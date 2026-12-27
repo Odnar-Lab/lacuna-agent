@@ -1,6 +1,7 @@
 """Prüft Befehle auf zwei Dinge, die eine reine Musterliste nicht erkennt:
 
-- Löschen, Verschieben oder Leeren außerhalb der Ordner des Agenten, oder mit unklarem Ziel. Innerhalb arbeitet er frei.
+- Löschen, Verschieben, Umbenennen, Leeren oder Ändern vorhandener Dateien außerhalb der Ordner des Agenten, oder mit unklarem Ziel.
+  Innerhalb arbeitet er frei.
 - Schreiben auf Systempfade und Startdateien (.bashrc, Autostart …), so wie es auch write_file prüft.
 
 Das fängt typische Fehler eines Modells ab und ist kein Schutz gegen Absicht: Ein Skript kann alles, was der Nutzer kann.
@@ -13,8 +14,10 @@ from . import plat
 from .i18n import tr
 
 REMOVE = {"rm", "del", "erase", "unlink", "shred", "rmdir", "rd", "remove-item", "ri", "mv", "move", "move-item", "mi",
-          "truncate", "clear-content", "clc"}
-WRITE_ALL = {"tee", "tee-object", "touch", "mkdir", "md", "robocopy"}
+          "truncate", "clear-content", "clc",
+          "ren", "rni", "rename", "rename-item"}
+RENAME = {"ren", "rni", "rename-item"}      # das zweite Wort ist nur der neue Name
+WRITE_ALL = {"tee", "tee-object", "touch", "mkdir", "md"}
 WRITE_LAST = {"cp", "copy", "copy-item", "cpi", "ln", "install", "xcopy", "mv", "move", "move-item", "mi"}
 WRITE_FIRST = {"set-content", "sc", "add-content", "ac", "out-file", "new-item", "ni"}
 CHDIR = {"cd", "chdir", "pushd", "popd", "set-location", "sl", "push-location", "pop-location"}
@@ -24,13 +27,13 @@ _ASSIGN = re.compile(r"^\w+=")
 _CMD_SWITCH = re.compile(r"^/[a-z](:\S*)?$", re.I)
 # Schalter mit einem Wert, der kein Ziel ist
 _NO_PATH = {"-encoding", "-filter", "-include", "-exclude", "-erroraction", "-ea", "-warningaction", "-value", "-itemtype", "-type",
-            "-size", "-s", "--size", "-inputobject", "-width"}
+            "-size", "-s", "--size", "-inputobject", "-width", "-newname"}
 _TARGET = {"-destination", "-t", "--target-directory"}
 _PATH = {"-path", "-literalpath", "-filepath", "-name"}
 _HERE = re.compile(r"((?:^|[\n;&|])[ \t]*(?:cat|tee)\b[^\n]*?)<<-?[ \t]*(['\"]?)(\w+)\2([^\n]*)\n.*?\n[ \t]*\3(?=\s|$)", re.S)
 _PS_HERE = re.compile(r"@(['\"])[ \t]*\n.*?\n\1@", re.S)
 # Löschen oder Verschieben aus Programmzeilen heraus: Das Ziel ist hier nicht zu erkennen
-_IN_CODE = re.compile(r"\brmtree\b|\bos\.(remove|unlink|rmdir|removedirs)\b|\bshutil\.move\b|\.unlink\(|\bfs\.(rm|unlink|rmdir)\w*\(|\]::(Delete|Move)\(", re.I)
+_IN_CODE = re.compile(r"\brmtree\b|\bos\.(remove|unlink|rmdir|removedirs)\b|\bshutil\.move\b|\.unlink\(|\bfs\.(rm|unlink|rmdir)\w*\(|\]::(Delete|Move)\(|\.(Delete|MoveTo)\(|(\bForEach-Object|\bforeach|%)\s+(-MemberName\s+)?(Delete|MoveTo)\b", re.I)
 _OPEN = re.compile(r"\$|`|%\w+%")      # nicht aufgelöste Variable
 _NOWHERE = {"/dev/null", "/dev/stdout", "/dev/stderr", "/dev/tty", "nul", "$null"}
 
@@ -131,6 +134,9 @@ def _verb(words: list):
 def _arguments(name: str, rest: list):
     """(Pfade ohne Schalter, ausdrücklich genannte Ziele, ausdrücklich genannte Pfade)"""
     plain, target, path = [], [], []
+    if "-" in name or plat.IS_WIN:      # PowerShell: -Path:a.txt
+        parts = [re.match(r"(-\w+):(.+)", w) for w in rest]
+        rest = [x for w, m in zip(rest, parts) for x in (m.groups() if m and m[1].lower() in _PATH | _TARGET else (w,))]
     i, literal = 0, False
     while i < len(rest):
         w = rest[i]
@@ -179,13 +185,32 @@ def check(cmd: str, roots: list, expand, protected) -> str:
         p = os.path.normcase(p)
         return any(p == os.path.normcase(r) or p.startswith(os.path.normcase(r).rstrip(os.sep) + os.sep) for r in roots)
 
-    def written(word: str) -> None:
+    def written(word: str, merge: bool = False) -> None:
+        """merge: Kopierziel, ein schon vorhandener Ordner wird dabei mit überschrieben."""
         if word.lower() in _NOWHERE:
             return
         for p in full(word):
             why = protected(p if p else os.path.join(os.sep, re.split(r"[\\/]", word)[-1]))      # sonst zählt wenigstens der Dateiname
             if why:
                 found.append((0, why))
+            if p is None:
+                found.append((2, tr("schreibt Dateien, das Ziel ist nicht eindeutig")))
+            elif not inside(p) and (os.path.exists(p) if merge else os.path.isfile(p)):      # neue Dateien bleiben frei
+                found.append((1, tr("ändert vorhandene Dateien außerhalb des Arbeitsordners")))
+
+    def robocopy(rest: list) -> None:
+        options = {w.lower().split(":")[0] for w in rest if re.fullmatch(r"/[a-z]+(:.*)?", w, re.I)}
+        folders = [w for w in rest if not re.fullmatch(r"/[a-z]+(:.*)?", w, re.I)]
+        if len(folders) < 2:
+            return
+        changed = folders[1:2] + (folders[:1] if options & {"/mov", "/move"} else [])      # /MOVE leert auch die Quelle
+        for w in changed:
+            written(w)
+            for p in full(w):
+                if p is None:
+                    found.append((2, unclear))
+                elif not inside(p):
+                    found.append((1, tr("kopiert mit robocopy in Ordner außerhalb des Arbeitsordners oder räumt dort auf")))
 
     def scan(text: str, depth: int) -> None:
         for words, targets in _segments(text):
@@ -201,6 +226,9 @@ def check(cmd: str, roots: list, expand, protected) -> str:
             if name in SHELLS and depth < 3:
                 scan(" ".join(rest[1:]) if name == "cmd" and low and low[0] in ("/c", "/k") else "\n".join(w for w in rest if " " in w), depth + 1)
                 continue
+            if name == "robocopy":
+                robocopy(rest)
+                continue
             plain, target, path = _arguments(name, rest)
             if name in CHDIR:
                 new = full((plain + path)[0]) if plain + path else [None if "p" in name[:1] or not plat.IS_WIN else roots[0]]
@@ -211,15 +239,22 @@ def check(cmd: str, roots: list, expand, protected) -> str:
                 for d in dest:
                     written(d)
                     for s in (plain + path if target else plain[:-1] + path):      # „cp .bashrc ~/“ schreibt ~/.bashrc
-                        written(d.rstrip("\\/") + "/" + re.split(r"[\\/]", s.rstrip("\\/"))[-1])
+                        written(d.rstrip("\\/") + "/" + re.split(r"[\\/]", s.rstrip("\\/"))[-1], True)
             elif name in WRITE_FIRST:
                 for w in path or plain[:1]:
                     written(w)
-            elif name in WRITE_ALL or name == "sed" and any(re.match(r"-[a-z]*i|--in-place", w) for w in low):
+            elif name in WRITE_ALL:
                 for w in plain + path:
                     written(w)
+            elif name == "sed" and any(re.match(r"-[a-z]*i|--in-place", w) for w in low):
+                script_given = any(re.match(r"-[a-z]*[ef]$|--(expression|file)", w) for w in low)
+                for w in plain[0 if script_given else 1:] + path:      # das erste Wort ist sonst das sed-Programm, keine Datei
+                    written(w)
             if name in REMOVE:
-                every = plain + path + target
+                every = (path or plain[:1]) if name in RENAME else plain + path + target
+                if name in RENAME:
+                    for w in plain[1:]:
+                        written(re.split(r"[\\/]", w)[-1])      # „ren x .bashrc“
                 if not every:
                     found.append((2, unclear))
                 for w in every:

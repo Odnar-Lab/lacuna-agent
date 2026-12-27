@@ -66,6 +66,24 @@ class CommandCheckTests(unittest.TestCase):
             "Set-Content a.txt 'C:\\Windows'", "Get-Content C:\\Windows\\win.ini", "'x' > b.txt", "Copy-Item C:\\Windows\\win.ini .",
             "Remove-Item a.txt -ErrorAction SilentlyContinue"])
 
+    def test_renaming_and_overwriting_outside_asks(self):
+        other = os.path.realpath(tempfile.mkdtemp(prefix="la-other-"))
+        self.addCleanup(shutil.rmtree, other, ignore_errors=True)
+        os.makedirs(os.path.join(other, "sub"))
+        old = os.path.join(other, "a.txt")
+        for f in (old, os.path.join(self.ws, "a.txt")):
+            open(f, "w").close()
+        o = other.replace("\\", "/")
+        self.expect("ask", [c.replace("{o}", o) for c in (
+            "ren '{o}/a.txt' b.txt", "Rename-Item -Path '{o}/a.txt' -NewName b.txt", "Set-Content -Value x -Path '{o}/a.txt'",
+            "Set-Content -Path:'{o}/a.txt' x", "echo x > '{o}/a.txt'", "echo x >> '{o}/a.txt'", "cp a.txt '{o}/a.txt'", "cp a.txt '{o}'",
+            "cp -r sub '{o}'", "robocopy sub '{o}' /MIR", "robocopy '{o}' sub /MOVE", "(Get-Item '{o}/a.txt').Delete()",
+            "Get-ChildItem '{o}' | ForEach-Object Delete", "echo x > $UNBEKANNT")])
+        if self.free():
+            self.expect("auto", [c.replace("{o}", o) for c in (
+                "echo x > '{o}/neu.txt'", "cp '{o}/a.txt' b.txt", "ren a.txt b.txt", "echo x > a.txt", "robocopy '{o}' sub /E",
+                "sed -i 's/$/x/' a.txt")])
+
     @POSIX
     def test_extra_folders_and_sandbox(self):
         extra = os.path.realpath(tempfile.mkdtemp(prefix="la-extra-"))
