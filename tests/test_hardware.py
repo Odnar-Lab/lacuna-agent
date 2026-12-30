@@ -192,5 +192,13 @@ class FindModelTests(support.Base):
             self.assertIsNone(llama.find_model(path))      # außerhalb der Modellordner: kein Modell
 
 
+class DeviceCacheTests(unittest.TestCase):
+    def test_page_gets_the_last_state_at_once(self):
+        with mock.patch.object(llama, "find_exe", lambda: "x"), mock.patch.object(llama, "_devices", (0.0, "x", ["alt"])), \
+                mock.patch.object(llama.threading, "Thread") as thread:
+            self.assertEqual(llama.devices_cached(), ["alt"])
+        thread.assert_called_once()
+
+
 if __name__ == "__main__":
     unittest.main()

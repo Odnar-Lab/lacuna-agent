@@ -9,7 +9,7 @@ from .base import _HEARTBEAT, WINDOW_GONE, route
 PERM_CLASSES = [
     {"id": 1, "name": "Nur lesen", "text": "Darf lesen, suchen und recherchieren. Kann nichts ändern oder ausführen."},  # i18n
     {"id": 2, "name": "Mit Rückfrage", "text": "Darf alles, aber jede Änderung und jeder Befehl braucht deine Freigabe."},  # i18n
-    {"id": 3, "name": "Selbstständig", "text": "Arbeitet ohne Rückfrage. Gefährliche Befehle und Systempfade fragen trotzdem nach."},  # i18n
+    {"id": 3, "name": "Selbstständig", "text": "Arbeitet ohne Rückfrage. Gefährliche Befehle, Systempfade und Schreiben außerhalb der Ordner fragen trotzdem nach."},  # i18n
 ]
 PRESETS = [
     {"name": "OpenAI", "base_url": "https://api.openai.com/v1", "keys_url": "https://platform.openai.com/api-keys",

@@ -53,7 +53,7 @@ Then install llama.cpp under *Models* and download a model. Both happen only whe
 - **Three permission levels**
   1. *Read only*: write and command tools are not offered at all.
   2. *Ask first*: every change needs your approval, including what is done and why.
-  3. *Autonomous*: runs without asking; dangerous commands and system paths still ask.
+  3. *Autonomous*: runs without asking; dangerous commands, system paths and writing outside the workspace still ask.
 - **Tools**: read, search, write and edit files, run commands (PowerShell on Windows, bash or zsh elsewhere), web search, fetch web pages, load and save skills.
 - **Show files in chat**: the agent can show you images as a preview and documents (PDF, Office, text) as a download right in the chat, also on your phone.
 - **Chat attachments**: files and images via the paperclip, Ctrl+V or drag and drop. Files are not copied; only their path is shared with the agent. Image understanding can be set per agent.

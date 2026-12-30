@@ -272,6 +272,7 @@ PROFILE_KEYS = ("ctx", "ngl", "ncmoe", "threads", "np", "flash", "kv", "mtp", "m
 
 
 _devices = (0.0, "", [])
+_devices_lock = threading.Lock()      # gleichzeitige Anfragen teilen sich eine Abfrage, sie dauert beim ersten Mal Sekunden
 _DEVICE_LINE = re.compile(r"^\s+([A-Za-z]+\d+):\s+(.*?)\s+\((\d+) MiB, (\d+) MiB free\)", re.M)
 
 
@@ -288,11 +289,22 @@ def devices() -> list:
     exe = find_exe()
     if not exe:
         return []
-    if exe == _devices[1] and time.time() - _devices[0] < 60:
+    with _devices_lock:
+        if exe == _devices[1] and time.time() - _devices[0] < 60:
+            return _devices[2]
+        _code, out = hw.run([exe, "--list-devices"], 60)
+        _devices = (time.time(), exe, parse_devices(out))
         return _devices[2]
-    _code, out = hw.run([exe, "--list-devices"], 60)
-    _devices = (time.time(), exe, parse_devices(out))
-    return _devices[2]
+
+
+def devices_cached() -> list:
+    """Für die Oberfläche: sofort den letzten Stand liefern und einen veralteten nebenher erneuern."""
+    at, exe, found = _devices
+    if not exe or exe != find_exe():
+        return devices()
+    if time.time() - at >= 60 and not _devices_lock.locked():
+        threading.Thread(target=devices, daemon=True).start()
+    return found
 
 
 def used_memory() -> int:

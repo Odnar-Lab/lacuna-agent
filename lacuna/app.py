@@ -490,10 +490,12 @@ def _window_open(proc) -> bool:
 def _show(url: str, window: bool):
     """Öffnet Programmfenster oder Browser. Gibt den Fensterprozess zurück, falls es einen gibt."""
     import webbrowser
+    from . import winicon
     from . import window as win
     if window:
         proc = win.open_window(url)
         if proc:
+            winicon.apply()
             return proc
     webbrowser.open(url)
     return None
@@ -521,6 +523,8 @@ def serve(port: int = 0, open_browser: bool = True, window: bool = False) -> Non
                                 urllib.request.urlopen(req, timeout=5).close()
                             except OSError:
                                 pass
+                        from . import winicon
+                        winicon.finish()      # Läuft das Programm schon, endet dieser Aufruf sofort: vorher das Symbol setzen
                 return
         except OSError:
             raise SystemExit(tr("Port {0} ist belegt. In {1} lässt sich ein anderer Port einstellen.", port, store.CONFIG_PATH))
@@ -544,6 +548,7 @@ def serve(port: int = 0, open_browser: bool = True, window: bool = False) -> Non
     if sys.stdout:
         print(tr("Lacuna Agent läuft auf {0} (Beenden: Strg+C)", url))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
+    threading.Thread(target=llama.devices, daemon=True).start()      # Grafikkarten vorab abfragen, sonst wartet die erste Seite darauf
     threading.Thread(target=llama.MANAGER.preload, daemon=True).start()      # Modell beim Start laden, wenn eingestellt
     backups.prune()                                                          # abgelaufene Sicherungen löschen
     updates.start_background()                                               # Update-Prüfung nur, wenn eingeschaltet (höchstens täglich)

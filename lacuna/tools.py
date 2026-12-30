@@ -3,7 +3,7 @@
 Klasse 1 „Nur lesen“:      Lesen, Suchen im Web, Fähigkeiten laden. Schreiben und Befehle fehlen komplett.
                            Seiten abrufen (web_fetch) ohne Rückfrage nur auf Adressen aus net_allow.
 Klasse 2 „Mit Rückfrage“:  Alles, aber jede Änderung (Schreiben, Befehle) braucht deine Freigabe.
-Klasse 3 „Selbstständig“:  Alles ohne Rückfrage. Gefährliche Befehle und Systempfade fragen trotzdem nach.
+Klasse 3 „Selbstständig“:  Alles ohne Rückfrage. Gefährliche Befehle, Systempfade und Schreiben außerhalb der Ordner fragen trotzdem nach.
 
 In Klasse 1 und 2 sind Dateizugriffe auf den Arbeitsordner (plus freigegebene Ordner) begrenzt.
 
@@ -393,6 +393,9 @@ def classify(name: str, args: dict, ctx: Ctx):
         except PermissionError:
             return "auto", ""            # die Ausführung lehnt ab und meldet dem Modell den Grund
         why = _protected(p)
+        if not why and ctx.perm == 3 and not ctx.boxed and not any(_inside(p, os.path.normcase(r)) for r in ctx.roots) \
+                and not cmdcheck.in_temp(p):
+            why = tr("schreibt Dateien außerhalb des Arbeitsordners")
         if outside:
             why = tr("außerhalb der Sandbox") + (", " + why if why else "")
     if name == "save_skill":      # auch in Klasse 3: Eine fremde Seite könnte sich sonst dauerhaft in den Anweisungen aller Agenten festsetzen

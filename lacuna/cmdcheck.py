@@ -1,7 +1,6 @@
 """Prüft Befehle auf zwei Dinge, die eine reine Musterliste nicht erkennt:
 
-- Löschen, Verschieben, Umbenennen, Leeren oder Ändern vorhandener Dateien außerhalb der Ordner des Agenten, oder mit unklarem Ziel.
-  Innerhalb arbeitet er frei.
+- Löschen, Verschieben, Umbenennen, Leeren oder Schreiben außerhalb der Ordner des Agenten, oder mit unklarem Ziel. Innerhalb arbeitet er frei.
 - Schreiben auf Systempfade und Startdateien (.bashrc, Autostart …), so wie es auch write_file prüft.
 
 Das fängt typische Fehler eines Modells ab und ist kein Schutz gegen Absicht: Ein Skript kann alles, was der Nutzer kann.
@@ -9,6 +8,7 @@ Dafür gibt es die Sandbox."""
 
 import os
 import re
+import tempfile
 
 from . import plat
 from .i18n import tr
@@ -160,6 +160,64 @@ def _arguments(name: str, rest: list):
     return plain, target, path
 
 
+# Laden und Entpacken: Programme, deren Zielangabe _arguments nicht kennt
+_FETCH = {"curl", "wget", "iwr", "irm", "invoke-webrequest", "invoke-restmethod", "expand-archive", "unzip", "tar"}
+
+
+def _outputs(name: str, rest: list) -> list:
+    """Wohin ein Download oder Entpacken schreibt. "." ist der aktuelle Ordner."""
+    out, plain = [], []
+
+    def value(pattern: str) -> None:
+        """Schalter, deren Wert ein Ziel ist: als eigenes Wort, angehängt oder mit = bzw. :"""
+        for i, w in enumerate(rest):
+            m = re.match(r"(?:%s)(?:[=:](.+))?$" % pattern, w)
+            if m:
+                out.extend([m[1]] if m[1] else rest[i + 1:i + 2])
+
+    if name in ("curl", "iwr", "irm", "invoke-webrequest", "invoke-restmethod"):      # in PowerShell ist curl auch iwr
+        value(r"(?i:-outf(?:i(?:l(?:e)?)?)?)")
+    if name == "curl":
+        value(r"-[sSLfkvgJ#]*o|--output|--output-dir")
+        out += [m[1] for m in (re.match(r"-[sSLfkv]*o([^u].*)$", w) for w in rest) if m]      # -oDatei, nicht -OutFile
+        if any(re.match(r"-[sSLfkvgJ#]*O$|--remote-name", w) for w in rest):
+            out.append(".")
+    elif name == "wget":
+        value(r"-[qcNv]*O|--output-document|-P|--directory-prefix|-o|--output-file")
+        if not out:
+            out.append(".")
+    elif name == "expand-archive":
+        value(r"(?i:-dest[a-z]*)")
+        if not out:
+            plain = [w for i, w in enumerate(rest) if not w.startswith("-") and not (i and rest[i - 1].lower() in ("-path", "-literalpath"))]
+            named = any(w.lower() in ("-path", "-literalpath") for w in rest)
+            out.extend(plain[0 if named else 1:][:1] or ["."])
+    elif name == "unzip":
+        if not any(re.match(r"-[a-z]*[lptvz]", w) for w in rest):      # nur ansehen
+            value(r"-d")
+            out = out or ["."]
+    elif name == "tar":
+        flags = (rest[:1] if rest and not rest[0].startswith("-") else []) + [w for w in rest if re.match(r"-[A-Za-z]+$", w)]
+        if "--extract" in rest or "--get" in rest or any("x" in f for f in flags):
+            value(r"-C|--directory")
+            out = out or ["."]
+    return [w for w in out if w != "-"]
+
+
+def temp_dirs() -> list:
+    """Temp-Ordner des Systems. Zwischendateien dort sind alltäglich und fragen nicht nach."""
+    dirs = [tempfile.gettempdir()] + ([] if os.name == "nt" else ["/tmp"])
+    home = os.path.normcase(os.path.realpath(os.path.expanduser("~")))
+    out = [os.path.normcase(os.path.realpath(d)) for d in dirs]
+    # Zeigt die Temp-Variable auf den Benutzerordner, einen Ordner darüber oder das Laufwerk, gilt die Ausnahme nicht
+    return [d for d in out if os.path.dirname(d) != d and not (home + os.sep).startswith(d.rstrip(os.sep) + os.sep)]
+
+
+def in_temp(path: str) -> bool:
+    p = os.path.normcase(os.path.realpath(path))      # eine Verknüpfung im Temp-Ordner nach draußen zählt nicht
+    return any(p.startswith(d.rstrip(os.sep) + os.sep) for d in temp_dirs())
+
+
 def check(cmd: str, roots: list, expand, protected) -> str:
     """Leer, wenn nichts auffällt, sonst der Grund für die Rückfrage.
     expand(Pfad) ersetzt ~ und übliche Variablen, protected(voller Pfad) nennt den Grund bei Systempfaden."""
@@ -185,8 +243,7 @@ def check(cmd: str, roots: list, expand, protected) -> str:
         p = os.path.normcase(p)
         return any(p == os.path.normcase(r) or p.startswith(os.path.normcase(r).rstrip(os.sep) + os.sep) for r in roots)
 
-    def written(word: str, merge: bool = False) -> None:
-        """merge: Kopierziel, ein schon vorhandener Ordner wird dabei mit überschrieben."""
+    def written(word: str) -> None:
         if word.lower() in _NOWHERE:
             return
         for p in full(word):
@@ -195,8 +252,8 @@ def check(cmd: str, roots: list, expand, protected) -> str:
                 found.append((0, why))
             if p is None:
                 found.append((2, tr("schreibt Dateien, das Ziel ist nicht eindeutig")))
-            elif not inside(p) and (os.path.exists(p) if merge else os.path.isfile(p)):      # neue Dateien bleiben frei
-                found.append((1, tr("ändert vorhandene Dateien außerhalb des Arbeitsordners")))
+            elif not inside(p) and not in_temp(p):
+                found.append((1, tr("schreibt Dateien außerhalb des Arbeitsordners")))
 
     def robocopy(rest: list) -> None:
         options = {w.lower().split(":")[0] for w in rest if re.fullmatch(r"/[a-z]+(:.*)?", w, re.I)}
@@ -229,6 +286,10 @@ def check(cmd: str, roots: list, expand, protected) -> str:
             if name == "robocopy":
                 robocopy(rest)
                 continue
+            if name in _FETCH:
+                for w in _outputs(name, rest):
+                    written(w)
+                continue
             plain, target, path = _arguments(name, rest)
             if name in CHDIR:
                 new = full((plain + path)[0]) if plain + path else [None if "p" in name[:1] or not plat.IS_WIN else roots[0]]
@@ -239,7 +300,7 @@ def check(cmd: str, roots: list, expand, protected) -> str:
                 for d in dest:
                     written(d)
                     for s in (plain + path if target else plain[:-1] + path):      # „cp .bashrc ~/“ schreibt ~/.bashrc
-                        written(d.rstrip("\\/") + "/" + re.split(r"[\\/]", s.rstrip("\\/"))[-1], True)
+                        written(d.rstrip("\\/") + "/" + re.split(r"[\\/]", s.rstrip("\\/"))[-1])
             elif name in WRITE_FIRST:
                 for w in path or plain[:1]:
                     written(w)

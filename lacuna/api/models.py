@@ -102,7 +102,7 @@ def _local_models():
 @route("GET", "/api/local/models")
 def r_local_models(h):
     h.send_json({"models": _local_models(), "dirs": llama.model_dirs(), "download_dir": llama.download_dir(),
-                 "devices": llama.devices(),
+                 "devices": llama.devices_cached(),
                  "status": llama.MANAGER.status(),
                  "disk": {"models": hw.disk_free(llama.download_dir()), "app": hw.disk_free(store.APPDIR),
                           "app_dir": store.APPDIR}})

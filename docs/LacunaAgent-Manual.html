@@ -51,7 +51,7 @@
   <h1 class="first logo"><img src="images/logo.png" alt="Lacuna Agent"></h1>
   <p><b>Manual and Guide</b></p>
   <p>Features, usage and safety<br>for Windows, macOS and Linux</p>
-  <p class="small">Version 0.6.1 · December 2026</p>
+  <p class="small">Version 0.6.2 · December 2026</p>
 </div>
 
 <h2 class="nobreak">Contents</h2>
@@ -325,7 +325,7 @@
   <tr><th style="width:20%">Level</th><th>What the agent may do</th><th>When it makes sense</th></tr>
   <tr><td><b>1 · Read only</b></td><td>Read, search, research. Writing, command and browser tools are not even offered to the model.</td><td>For evaluating and summarizing documents. The safest setting.</td></tr>
   <tr><td><b>2 · Ask first</b></td><td>Everything, but every change and every command needs your approval, including the target and purpose.</td><td>The recommended default setting.</td></tr>
-  <tr><td><b>3 · Autonomous</b></td><td>Works without asking and may also read and write outside the working folder. Dangerous commands, system paths and some browser actions still ask.</td><td>Only for models you trust and for tasks where a mistake does no great harm.</td></tr>
+  <tr><td><b>3 · Autonomous</b></td><td>Works without asking and may also read outside the working folder. Writing outside, dangerous commands, system paths and some browser actions still ask.</td><td>Only for models you trust and for tasks where a mistake does no great harm.</td></tr>
 </table>
 
 <div class="box bad">
@@ -362,7 +362,7 @@
 </table>
 
 <h2>File access</h2>
-<p>The <b>working folder</b> is the place where the agent works by default. Relative paths start from here. In levels 1 and 2, all file access is limited to the working folder and to <i>Additional shared folders and files</i>. Without the sandbox, level 3 may go anywhere, but system paths still ask.</p>
+<p>The <b>working folder</b> is the place where the agent works by default. Relative paths start from here. In levels 1 and 2, all file access is limited to the working folder and to <i>Additional shared folders and files</i>. Without the sandbox, level 3 may read anywhere. Writing outside these folders and to system paths asks.</p>
 <p>In no level may an agent enter the <b>Lacuna Agent data folder</b> (it contains configuration, keys, chats and the log). This is built in permanently.</p>
 
 <h2>Internet</h2>
@@ -411,7 +411,7 @@
 <p>Lacuna Agent checks every command for patterns that can cause damage and then <b>always</b> asks, even in level 3 and never with "Always allow". These include:</p>
 <ul>
   <li>recursive deletion and formatting (<code>Remove-Item -Recurse</code>, <code>rm -rf</code>, <code>format</code>, <code>mkfs</code>, <code>dd</code>),</li>
-  <li>deleting, moving, renaming or changing existing files outside the workspace (also with <code>robocopy</code>) or with an unclear target (inside it, a level 3 agent works freely; common commands are recognised, not every script),</li>
+  <li>deleting, moving, renaming or writing files outside the workspace (also with <code>robocopy</code>) or with an unclear target (inside it, a level 3 agent works freely; common commands are recognised, not every script),</li>
   <li>shutting down and restarting,</li>
   <li>changes to the registry, users, services, firewall and scheduled tasks,</li>
   <li>privilege escalation (<code>sudo</code>, <code>-Verb RunAs</code>) and ending processes (<code>kill</code>, <code>pkill</code>),</li>

@@ -53,7 +53,7 @@ Danach unter *Modelle* llama.cpp installieren und ein Modell herunterladen. Beid
 - **Drei Rechteklassen**
   1. *Nur lesen*: Schreib- und Befehlswerkzeuge werden gar nicht angeboten.
   2. *Mit Rückfrage*: jede Änderung braucht deine Freigabe, samt Angabe, was getan wird und wofür.
-  3. *Selbstständig*: läuft ohne Rückfrage, gefährliche Befehle und Systempfade fragen trotzdem nach.
+  3. *Selbstständig*: läuft ohne Rückfrage, gefährliche Befehle, Systempfade und Schreiben außerhalb des Arbeitsordners fragen trotzdem nach.
 - **Werkzeuge**: Dateien lesen, suchen, schreiben und ändern, Befehle (PowerShell unter Windows, bash oder zsh sonst), Websuche, Webseiten abrufen, Skills laden und speichern.
 - **Dateien im Chat zeigen**: Der Agent zeigt dir Bilder als Vorschau und Dokumente (PDF, Office, Text) als Download direkt im Chat, auch am Handy.
 - **Anhänge im Chat**: Dateien und Bilder per Büroklammer, Strg+V oder Ziehen. Dateien werden nicht kopiert, sondern nur per Pfad für den Agenten freigegeben. Bildverständnis ist je Agent einstellbar.

@@ -2,6 +2,18 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [0.6.2] - 2026-12-30
+
+### Geändert
+- Klasse 3 wird in den Agenten-Einstellungen und beim Einschalten mit einer roten Warnung hervorgehoben.
+
+### Behoben
+- Windows: Das Programmfenster hat in der Taskleiste das scharfe Symbol, auch wenn Lacuna Agent schon läuft.
+- Die Seiten „Agenten“ und „Modelle“ öffnen ohne Wartezeit: Die Grafikkarten werden schon beim Start abgefragt, danach erscheint sofort der letzte Stand.
+
+### Sicherheit
+- Klasse 3 ohne Sandbox fragt jetzt nach, bevor außerhalb des Arbeitsordners und der freigegebenen Ordner geschrieben wird: mit den Datei-Werkzeugen und mit üblichen Befehlen, auch bei neuen Dateien, `cp -r`, Downloads (`curl -o`, `Invoke-WebRequest -OutFile`, `wget`) und Entpacken (`Expand-Archive`, `unzip`, `tar`). Der Temp-Ordner des Systems ist ausgenommen. Wer einen weiteren Ordner ausnehmen will, trägt den Ordner unter „Weitere freigegebene Ordner“ ein. Ein Programm oder Skript kann die Prüfung weiterhin umgehen, dagegen hilft die Sandbox.
+
 ## [0.6.1] - 2026-12-26
 
 ### Geändert

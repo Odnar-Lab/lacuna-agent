@@ -199,6 +199,8 @@ input[type=checkbox] { accent-color: var(--accent); width: 16px; height: 16px; }
 .perm label { border: 1px solid var(--line); border-radius: 12px; padding: 11px 13px; cursor: pointer; display: grid; gap: 2px; }
 .perm label:hover { border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }
 .perm label:has(input:checked) { border-color: var(--accent); background: var(--accent-weak); }
+.perm label.p3 { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, transparent); }
+.perm label.p3:has(input:checked) { border-color: var(--bad); border-width: 2px; background: color-mix(in srgb, var(--bad) 24%, transparent); }
 .perm input { display: none; }
 .perm b { font-size: 13px; }
 .badge { font-size: 11px; padding: 1px 9px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); }
@@ -261,6 +263,7 @@ details.think > div { white-space: pre-wrap; border-left: 2px solid var(--line);
 .tool .ap { display: flex; gap: 8px; padding: 9px 12px; background: color-mix(in srgb, var(--warn) 10%, transparent); border-top: 1px solid var(--line); flex-wrap: wrap; align-items: center; }
 .warnbox { border: 1px solid var(--warn); color: var(--text); border-radius: 12px; padding: 9px 13px; margin-top: 12px; background: color-mix(in srgb, var(--warn) 12%, transparent); }
 .errbox { border: 1px solid var(--bad); color: var(--bad); border-radius: 12px; padding: 9px 13px; background: color-mix(in srgb, var(--bad) 8%, transparent); white-space: pre-wrap; }
+.dangerbox { border: 2px solid var(--bad); color: var(--text); border-radius: 12px; padding: 9px 13px; background: color-mix(in srgb, var(--bad) 12%, transparent); }
 
 /* Eingabefeld als abgerundete Karte */
 .composer { background: var(--bg); padding: 6px 22px 18px; position: relative; }

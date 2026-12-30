@@ -7,7 +7,7 @@ EN = {
     "Mit Rückfrage": "Ask first",
     "Darf alles, aber jede Änderung und jeder Befehl braucht deine Freigabe.": "Can do everything, but every change and every command needs your approval.",
     "Selbstständig": "Autonomous",
-    "Arbeitet ohne Rückfrage. Gefährliche Befehle und Systempfade fragen trotzdem nach.": "Works without asking. Dangerous commands and system paths still ask for approval.",
+    "Arbeitet ohne Rückfrage. Gefährliche Befehle, Systempfade und Schreiben außerhalb der Ordner fragen trotzdem nach.": "Works without asking. Dangerous commands, system paths and writing outside the folders still ask for approval.",
     # Anbieter-Vorlagen
     "ChatGPT-Abos enthalten keinen API-Zugang. Der API-Zugang wird getrennt nach Verbrauch abgerechnet.": "ChatGPT subscriptions do not include API access. API access is billed separately by usage.",
     "Gebraucht wird ein API-Schlüssel (beginnt mit sk-ant-). Ein Claude-Abo (Pro oder Max) enthält keinen API-Zugang.": "An API key is required (starts with sk-ant-). A Claude subscription (Pro or Max) does not include API access.",

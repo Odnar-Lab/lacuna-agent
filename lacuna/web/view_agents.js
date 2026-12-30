@@ -99,7 +99,7 @@ VIEWS.agents = async (main, id) => {
   provSel.addEventListener('change', () => { a.model = ''; drawModel(); });
   drawModel();
   const v = (n, val, type = 'text', extra = {}) => h('input', { type, id: 'f-' + n, value: val ?? '', ...extra });
-  const permBox = h('div', { class: 'perm' }, S.perm_classes.map((c) => h('label', { title: c.text },
+  const permBox = h('div', { class: 'perm' }, S.perm_classes.map((c) => h('label', { class: 'p' + c.id, title: c.text },
     h('input', { type: 'radio', name: 'perm', value: c.id, checked: c.id === a.permission }), h('b', {}, c.id + ' · ' + c.name), h('span', { class: 'muted small' }, c.text))));
   const toolBoxes = [];
   const riskBox = h('div', { class: 'warnbox', style: 'display:none' }, t('⚠ Dieser Agent kann ohne Rückfrage Befehle ausführen und ins Internet. Er könnte Daten nach außen senden.'));
@@ -145,9 +145,11 @@ VIEWS.agents = async (main, id) => {
   const brTools = S.tools.filter((tl) => tl.kind === 'browser');
   const brOn = h('input', { type: 'checkbox', id: 'f-br-on', checked: brTools.some((tl) => a.tools && a.tools.includes(tl.name)) });
   // Warnung nur in den Einstellungen: Klasse 3 mit Befehlen und zugleich Internet oder Browser
+  const p3Box = h('div', { class: 'dangerbox' }, '⚠ ' + t('Achtung, Klasse 3: Der Agent arbeitet ohne Rückfrage. Skripte und Programme kann die Prüfung nicht durchschauen, sie können auch außerhalb des Arbeitsordners Dateien löschen oder überschreiben. Schutz bietet nur die Sandbox.'));
   const drawRisk = () => {
     const on = (n) => { const b = toolBoxes.find(([k]) => k === n); return !!(b && b[1].checked); };
     const perm3 = (document.querySelector('input[name=perm]:checked') || {}).value === '3';
+    p3Box.style.display = perm3 ? '' : 'none';
     riskBox.style.display = perm3 && on('run_command') && (on('web_search') || on('web_fetch') || brOn.checked) ? '' : 'none';
   };
   permBox.addEventListener('change', drawRisk);
@@ -203,6 +205,7 @@ VIEWS.agents = async (main, id) => {
       const go = await dialog((close) => [
         h('h2', {}, t('Ohne Rückfragen arbeiten?')),
         h('p', {}, t('„{0}“ führt Befehle dann selbstständig aus.', $('f-name').value)),
+        h('div', { class: 'dangerbox', style: 'margin-bottom:10px' }, '⚠ ' + t('Achtung, Klasse 3: Der Agent arbeitet ohne Rückfrage. Skripte und Programme kann die Prüfung nicht durchschauen, sie können auch außerhalb des Arbeitsordners Dateien löschen oder überschreiben. Schutz bietet nur die Sandbox.')),
         h('label', { class: 'chk', style: 'align-items:flex-start' }, box, h('span', {}, h('b', {}, t('In der Sandbox ausführen (empfohlen)')),
           h('span', { class: 'muted small', style: 'display:block' }, t('Befehle und Dateizugriffe bleiben im Arbeitsordner. Befehle haben kein Internet.')))),
         h('div', { class: 'row', style: 'justify-content:flex-end;gap:8px;margin-top:14px' },
@@ -240,7 +243,7 @@ VIEWS.agents = async (main, id) => {
       h('button', { class: 'btn small', title: t('Schließen'), onclick: () => { location.hash = '#/agents'; } }, t('✕ Schließen'))),
     h('div', { class: 'grid2' }, field(t('Name'), v('name', a.name)), field(t('Symbol'), emojiField(a.emoji)), field(t('Anbieter'), provSel), modelBox), warnBox,
     sec('perm', 'shield', t('Rechteklasse'), t('Legt fest, was der Agent ohne Rückfrage tun darf.'), permName, permBox,
-      riskBox, sbBox,
+      p3Box, riskBox, sbBox,
       h('p', { class: 'muted small' }, t('Bei Fernzugriff wird Klasse 3 wie Klasse 2 behandelt, solange das in den Einstellungen so gewählt ist.'))),
     sec('beh', 'gauge', t('Verhalten'), t('Denktiefe, Temperatur, Kontextgröße und Schrittgrenze.'), behSum,
     h('div', { class: 'grid2' },
@@ -255,7 +258,7 @@ VIEWS.agents = async (main, id) => {
     sec('files', 'folder', t('Dateizugriff'), t('Auf welche Ordner und Dateien der Agent zugreifen darf.'), a.workspace || t('Standard-Arbeitsordner'),
     h('div', { class: 'grid2' }, field(t('Arbeitsordner'), v('ws', a.workspace, 'text', { placeholder: t('Standard: Benutzerordner\\LacunaAgent\\Arbeitsordner') })),
       field(t('Weitere freigegebene Ordner und Dateien (einer pro Zeile)'), h('textarea', { id: 'f-extra', rows: 3, style: 'min-height:0' }, a.extra_dirs.join('\n')), t('Hier erscheinen auch Dateien, die du im Chat mit der Büroklammer anhängst. Zeile löschen, um die Freigabe zu entziehen.'))),
-    h('p', { class: 'muted small' }, t('In Klasse 1 und 2 sind Dateizugriffe auf diese Ordner begrenzt. Klasse 3 darf ohne Sandbox überall hin, Systempfade fragen aber nach.'))),
+    h('p', { class: 'muted small' }, t('In Klasse 1 und 2 sind Dateizugriffe auf diese Ordner begrenzt. Klasse 3 darf ohne Sandbox überall lesen, Schreiben außerhalb und Systempfade fragen nach.'))),
     sec('net', 'web', t('Internet'), t('Ob der Agent im Web suchen und Seiten abrufen darf.'), netSum + netSumWarn, netBox),
     sec('br', 'monitor', t('Browser'), t('Eigener Browser mit eigenem Profil für Seiten, auf denen man klicken und sich anmelden muss.'), brOn.checked ? t('an') : t('aus'), brBox),
     sec('tools', 'toolbox', t('Weitere Werkzeuge'), t('Einzelne Werkzeuge zum Lesen, Schreiben und für Befehle ein- oder ausschalten.'), toolSum, toolsBox),

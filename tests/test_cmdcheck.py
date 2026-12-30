@@ -18,6 +18,11 @@ class CommandCheckTests(unittest.TestCase):
         self.ws = os.path.realpath(tempfile.mkdtemp(prefix="la-cmd-"))
         self.addCleanup(shutil.rmtree, self.ws, ignore_errors=True)
         os.makedirs(os.path.join(self.ws, "sub"))
+        # Der Arbeitsordner der Tests liegt selbst im Temp-Ordner: die Ausnahme hier abschalten, sonst wäre alles daneben frei
+        self.temp_dirs = cmdcheck.temp_dirs
+        patcher = mock.patch.object(cmdcheck, "temp_dirs", return_value=[])
+        patcher.start()
+        self.addCleanup(patcher.stop)
 
     def verdict(self, cmd, perm=3, **kw):
         a = dict(store.agent_defaults(), id="t", workspace=self.ws, permission=perm, **kw)
@@ -78,11 +83,46 @@ class CommandCheckTests(unittest.TestCase):
             "ren '{o}/a.txt' b.txt", "Rename-Item -Path '{o}/a.txt' -NewName b.txt", "Set-Content -Value x -Path '{o}/a.txt'",
             "Set-Content -Path:'{o}/a.txt' x", "echo x > '{o}/a.txt'", "echo x >> '{o}/a.txt'", "cp a.txt '{o}/a.txt'", "cp a.txt '{o}'",
             "cp -r sub '{o}'", "robocopy sub '{o}' /MIR", "robocopy '{o}' sub /MOVE", "(Get-Item '{o}/a.txt').Delete()",
-            "Get-ChildItem '{o}' | ForEach-Object Delete", "echo x > $UNBEKANNT")])
+            "Get-ChildItem '{o}' | ForEach-Object Delete", "echo x > $UNBEKANNT",
+            "echo x > '{o}/neu.txt'", "cp a.txt '{o}/sub/neu.txt'", "mkdir '{o}/neu'")])
         if self.free():
             self.expect("auto", [c.replace("{o}", o) for c in (
-                "echo x > '{o}/neu.txt'", "cp '{o}/a.txt' b.txt", "ren a.txt b.txt", "echo x > a.txt", "robocopy '{o}' sub /E",
+                "cp '{o}/a.txt' b.txt", "ren a.txt b.txt", "echo x > a.txt", "robocopy '{o}' sub /E",
                 "sed -i 's/$/x/' a.txt")])
+
+    def test_downloads_and_unpacking_outside_ask(self):
+        self.expect("ask", [
+            "curl.exe -o ../a.bin https://a.example", "curl -sLo ../a.bin https://a.example", "curl --output=../a.bin https://a.example",
+            "Invoke-WebRequest https://a.example -OutFile ../a.bin", "iwr https://a.example -outf ../a.bin", "wget -O ../a.bin https://a.example",
+            "wget -P .. https://a.example", "Expand-Archive a.zip -DestinationPath ../x", "Expand-Archive a.zip ../x",
+            "Expand-Archive -Path a.zip ../x", "unzip a.zip -d ../x", "tar -xzf a.tgz -C ../x", "cd .. && curl -O https://a.example/a"])
+        if self.free():
+            self.expect("auto", [
+                "curl -o a.bin https://a.example", "curl -s https://a.example", "Invoke-WebRequest https://a.example -OutFile a.bin",
+                "Expand-Archive a.zip", "Expand-Archive a.zip -DestinationPath sub", "unzip a.zip", "unzip -l ../a.zip", "tar -xzf a.tgz",
+                "tar -tzf ../a.tgz", "wget https://a.example"])
+
+    def test_temp_folder_is_exempt(self):
+        with mock.patch.object(cmdcheck, "temp_dirs", self.temp_dirs):
+            a = dict(store.agent_defaults(), id="t", workspace=self.ws, permission=3)
+            outside = os.path.join(os.path.dirname(self.ws), "la-zwischen.txt")
+            if self.free():
+                self.assertEqual(tools.classify("write_file", {"path": outside}, tools.Ctx(a, 3))[0], "auto")
+                self.expect("auto", ["echo x > ../la-zwischen.txt", "curl -o ../a.bin https://a.example"])
+            self.expect("ask", ["echo x > ~/la-neu.txt", "curl -o ~/a.bin https://a.example"])
+
+    def test_temp_variable_pointing_at_home_is_ignored(self):
+        with mock.patch.object(cmdcheck.tempfile, "gettempdir", return_value=os.path.expanduser("~")):
+            self.assertNotIn(os.path.normcase(os.path.realpath(os.path.expanduser("~"))), self.temp_dirs())
+
+    def test_write_tools_outside_ask_in_level_3(self):
+        outside = os.path.join(os.path.dirname(self.ws), "la-fremd.txt")
+        a = dict(store.agent_defaults(), id="t", workspace=self.ws, permission=3)
+        for name in ("write_file", "edit_file"):
+            verdict, why = tools.classify(name, {"path": outside}, tools.Ctx(a, 3))
+            self.assertEqual(verdict, "ask")
+            self.assertIn("außerhalb des Arbeitsordners", why)
+            self.assertEqual(tools.classify(name, {"path": "neu.txt"}, tools.Ctx(a, 3))[0], "auto")
 
     @POSIX
     def test_extra_folders_and_sandbox(self):

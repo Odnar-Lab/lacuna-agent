@@ -51,7 +51,7 @@
   <h1 class="first logo"><img src="bilder/logo.png" alt="Lacuna Agent"></h1>
   <p><b>Handbuch und Anleitung</b></p>
   <p>Funktionen, Bedienung und Sicherheit<br>für Windows, macOS und Linux</p>
-  <p class="small">Version 0.6.1 · Dezember 2026</p>
+  <p class="small">Version 0.6.2 · Dezember 2026</p>
 </div>
 
 <h2 class="nobreak">Inhalt</h2>
@@ -325,7 +325,7 @@
   <tr><th style="width:20%">Klasse</th><th>Was der Agent darf</th><th>Wann sinnvoll</th></tr>
   <tr><td><b>1 · Nur lesen</b></td><td>Lesen, suchen, recherchieren. Schreib-, Befehls- und Browser-Werkzeuge werden dem Modell gar nicht erst angeboten.</td><td>Zum Auswerten und Zusammenfassen von Dokumenten. Die sicherste Einstellung.</td></tr>
   <tr><td><b>2 · Mit Rückfrage</b></td><td>Alles, aber jede Änderung und jeder Befehl braucht deine Freigabe samt Angabe von Ziel und Zweck.</td><td>Die empfohlene Standardeinstellung.</td></tr>
-  <tr><td><b>3 · Selbstständig</b></td><td>Arbeitet ohne Rückfrage und darf auch außerhalb des Arbeitsordners lesen und schreiben. Gefährliche Befehle, Systempfade und einige Browser-Aktionen fragen trotzdem nach.</td><td>Nur für Modelle, denen du vertraust, und für Aufgaben, bei denen ein Fehler nicht schlimm ist.</td></tr>
+  <tr><td><b>3 · Selbstständig</b></td><td>Arbeitet ohne Rückfrage und darf auch außerhalb des Arbeitsordners lesen. Schreiben außerhalb, gefährliche Befehle, Systempfade und einige Browser-Aktionen fragen trotzdem nach.</td><td>Nur für Modelle, denen du vertraust, und für Aufgaben, bei denen ein Fehler nicht schlimm ist.</td></tr>
 </table>
 
 <div class="box bad">
@@ -362,7 +362,7 @@
 </table>
 
 <h2>Dateizugriff</h2>
-<p>Der <b>Arbeitsordner</b> ist der Ort, an dem der Agent standardmäßig arbeitet. Relative Pfade gelten ab hier. In den Klassen 1 und 2 sind alle Dateizugriffe auf den Arbeitsordner und auf <i>Weitere freigegebene Ordner und Dateien</i> begrenzt. Klasse 3 darf ohne Sandbox überall hin, Systempfade fragen aber nach.</p>
+<p>Der <b>Arbeitsordner</b> ist der Ort, an dem der Agent standardmäßig arbeitet. Relative Pfade gelten ab hier. In den Klassen 1 und 2 sind alle Dateizugriffe auf den Arbeitsordner und auf <i>Weitere freigegebene Ordner und Dateien</i> begrenzt. Klasse 3 darf ohne Sandbox überall lesen. Schreiben außerhalb dieser Ordner und auf Systempfade fragt nach.</p>
 <p>In keiner Klasse darf ein Agent in den <b>Datenordner von Lacuna Agent</b> (dort liegen Konfiguration, Schlüssel, Chats und Protokoll). Das ist fest eingebaut.</p>
 
 <h2>Internet</h2>
@@ -411,7 +411,7 @@
 <p>Lacuna Agent prüft jeden Befehl auf Muster, die Schaden anrichten können, und fragt dann <b>immer</b> nach, auch in Klasse 3 und nie mit „Immer erlauben“. Dazu gehören:</p>
 <ul>
   <li>rekursives Löschen und Formatieren (<code>Remove-Item -Recurse</code>, <code>rm -rf</code>, <code>format</code>, <code>mkfs</code>, <code>dd</code>),</li>
-  <li>Löschen, Verschieben, Umbenennen oder Ändern vorhandener Dateien außerhalb des Arbeitsordners (auch mit <code>robocopy</code>) oder mit unklarem Ziel (innerhalb arbeitet ein Agent der Klasse 3 frei; erkannt werden übliche Befehle, nicht jedes Skript),</li>
+  <li>Löschen, Verschieben, Umbenennen oder Schreiben außerhalb des Arbeitsordners (auch mit <code>robocopy</code>) oder mit unklarem Ziel (innerhalb arbeitet ein Agent der Klasse 3 frei; erkannt werden übliche Befehle, nicht jedes Skript),</li>
   <li>Herunterfahren und Neustarten,</li>
   <li>Änderungen an der Registry, an Benutzern, Diensten, Firewall und geplanten Aufgaben,</li>
   <li>Rechteerhöhung (<code>sudo</code>, <code>-Verb RunAs</code>) und Prozesse beenden (<code>kill</code>, <code>pkill</code>),</li>

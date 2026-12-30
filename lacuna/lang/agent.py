@@ -211,7 +211,7 @@ EN = {
     "Systempfad": "system path",
     "löscht oder verschiebt Dateien außerhalb des Arbeitsordners": "deletes or moves files outside the workspace",
     "löscht oder verschiebt Dateien, das Ziel ist nicht eindeutig": "deletes or moves files, the target is unclear",
-    "ändert vorhandene Dateien außerhalb des Arbeitsordners": "changes existing files outside the workspace",
+    "schreibt Dateien außerhalb des Arbeitsordners": "writes files outside the workspace",
     "schreibt Dateien, das Ziel ist nicht eindeutig": "writes files, the target is unclear",
     "kopiert mit robocopy in Ordner außerhalb des Arbeitsordners oder räumt dort auf": "uses robocopy to copy into or clean up folders outside the workspace",
     "Befehl ausführen": "Run command",
