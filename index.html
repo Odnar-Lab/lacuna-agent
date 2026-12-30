@@ -39,7 +39,7 @@ h2 { font-size:clamp(1.8rem,4vw,2.8rem); line-height:1.15; margin:0 0 16px; }
 .card p { margin:0; color:var(--muted); }
 .card.red { border-color:#f8717199; background:#f871711a; }
 .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:32px; }
-.big { font-size:2rem; }
+
 .cta { margin:110px 0 0; text-align:center; border-radius:28px; padding:64px 24px; background:linear-gradient(135deg,#0bd36833,#0a9f7a11); border:1px solid #0bd36855; }
 code { background:#ffffff14; padding:2px 8px; border-radius:6px; }
 footer { color:var(--muted); font-size:.9rem; text-align:center; padding:56px 0 40px; }
@@ -47,6 +47,8 @@ footer a { color:var(--g2); }
 @media (max-width:860px) { .row, .levels, .grid { grid-template-columns:1fr; } .row.flip > div:first-child { order:0; } section { padding-top:64px; } }
 @media (prefers-reduced-motion:reduce) { header::before { animation:none; } }
 .lang { position:absolute; top:16px; right:0; color:var(--muted); text-decoration:none; border:1px solid var(--line); border-radius:999px; padding:4px 14px; font-size:.9rem; }
+.ico { display:block; width:34px; height:34px; margin:0 0 16px; fill:none; stroke:var(--g); stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+code { white-space:nowrap; }
 </style>
 </head>
 <body>
@@ -86,12 +88,12 @@ footer a { color:var(--g2); }
 <section>
   <div class="kicker">Und noch mehr</div><h2>Klein im Download, groß im Können.</h2>
   <div class="grid">
-    <div class="card"><div class="big">📱</div><h3>Vom Handy aus</h3><p>Über dein privates Tailscale-Netz, ohne Bot dazwischen.</p></div>
-    <div class="card"><div class="big">🌐</div><h3>Eigener Browser</h3><p>Bedient Seiten, tippt aber nie in Passwort- oder Zahlungsfelder.</p></div>
-    <div class="card"><div class="big">🛡️</div><h3>Sandbox</h3><p>Befehle bleiben in deinen Ordnern (Windows und Linux).</p></div>
-    <div class="card"><div class="big">🧩</div><h3>Skills</h3><p>Arbeitsabläufe speichern und mit <code>/name</code> aufrufen.</p></div>
-    <div class="card"><div class="big">🔎</div><h3>Websuche</h3><p>Brave, DuckDuckGo, SearXNG und mehr.</p></div>
-    <div class="card"><div class="big">🔒</div><h3>Von Haus aus privat</h3><p>Online-Modelle nur, wenn du sie selbst einrichtest.</p></div>
+    <div class="card"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg><h3>Vom Handy aus</h3><p>Über dein privates Tailscale-Netz, ohne Bot dazwischen.</p></div>
+    <div class="card"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2c2.8 3 4 6.3 4 10s-1.2 7-4 10c-2.8-3-4-6.3-4-10s1.2-7 4-10z"/></svg><h3>Eigener Browser</h3><p>Bedient Seiten, tippt aber nie in Passwort- oder Zahlungsfelder.</p></div>
+    <div class="card"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-3.5 8-10V5l-8-3-8 3v7c0 6.5 8 10 8 10z"/></svg><h3>Sandbox</h3><p>Befehle bleiben in deinen Ordnern (Windows und Linux).</p></div>
+    <div class="card"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/><path d="M17 3v8M13 7h8"/></svg><h3>Skills</h3><p>Arbeitsabläufe speichern und mit <code>/name</code> aufrufen.</p></div>
+    <div class="card"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg><h3>Websuche</h3><p>Brave, DuckDuckGo, SearXNG und mehr.</p></div>
+    <div class="card"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><h3>Von Haus aus privat</h3><p>Online-Modelle nur, wenn du sie selbst einrichtest.</p></div>
   </div>
 </section>
 
