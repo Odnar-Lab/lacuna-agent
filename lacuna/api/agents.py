@@ -1,13 +1,28 @@
 """Agenten und ihr Browser."""
 
+import os
 import subprocess
 import threading
 
-from .. import browser, sandbox, store, tools
+from .. import browser, notebooks, sandbox, store, tools
 from ..i18n import tr
 from .base import ApiError, _local_only, route
 
 # ---------------------------------------------------------------- Agenten
+
+def _shared_paths(entries: list, before: list) -> list:
+    """Freigaben säubern. Ein neuer Eintrag, den es nicht gibt, wirkte still nicht: das lieber sofort sagen."""
+    out = []
+    for d in entries:
+        p = notebooks.clean_path(d)
+        if not p or p in out:
+            continue
+        network = p.replace("/", "\\").startswith("\\\\")      # nicht nachsehen: schickt sonst die Anmeldung dorthin
+        if d not in before and not network and not (os.path.isabs(os.path.expanduser(p)) and os.path.exists(os.path.expanduser(p))):
+            raise ApiError(tr("Diesen Ordner oder diese Datei gibt es nicht: {0}. Gib den vollständigen Pfad an.", p))
+        out.append(os.path.expanduser(p))
+    return out
+
 
 def _clean_agent(data: dict, base: dict) -> dict:
     a = dict(base)
@@ -32,7 +47,7 @@ def _clean_agent(data: dict, base: dict) -> dict:
         if k in data:
             a[k] = data[k] is True
     if "extra_dirs" in data:
-        a["extra_dirs"] = [str(d).strip() for d in data["extra_dirs"] if str(d).strip()]
+        a["extra_dirs"] = _shared_paths(data["extra_dirs"], base.get("extra_dirs") or [])
     if "tools" in data:
         # None („alle“) gilt hier ohne das Browser-Werkzeug: Das schaltet man bewusst und ausdrücklich ein.
         a["tools"] = [n for n, s in tools.SPECS.items() if s[0] != "browser"] if data["tools"] is None \
@@ -89,6 +104,12 @@ def r_agent_del(h, aid):
         pass
     threading.Thread(target=sandbox.cleanup, args=(aid,), daemon=True).start()
     h.send_json({"ok": True})
+
+
+@route("GET", "/api/notebooks")
+def r_notebooks(h):
+    _local_only(h)
+    h.send_json({"installed": notebooks.installed(), "notebooks": notebooks.known()})
 
 
 # ---------------------------------------------------------------- Browser-Werkzeug (nur am Rechner selbst)

@@ -242,6 +242,7 @@ VIEWS.agents = async (main, id) => {
     h('div', { class: 'row sp' }, h('h2', {}, a.emoji + ' ' + t('{0} bearbeiten', a.name)),
       h('button', { class: 'btn small', title: t('Schließen'), onclick: () => { location.hash = '#/agents'; } }, t('✕ Schließen'))),
     h('div', { class: 'grid2' }, field(t('Name'), v('name', a.name)), field(t('Symbol'), emojiField(a.emoji)), field(t('Anbieter'), provSel), modelBox), warnBox,
+    notebookBox(a),
     sec('perm', 'shield', t('Rechteklasse'), t('Legt fest, was der Agent ohne Rückfrage tun darf.'), permName, permBox,
       p3Box, riskBox, sbBox,
       h('p', { class: 'muted small' }, t('Bei Fernzugriff wird Klasse 3 wie Klasse 2 behandelt, solange das in den Einstellungen so gewählt ist.'))),
@@ -271,3 +272,36 @@ VIEWS.agents = async (main, id) => {
       h('span', { class: 'grow', style: 'flex:1' }),
       h('button', { class: 'btn danger', onclick: () => delAgent(a) }, t('Agent löschen')))));
 };
+
+/* Lacuna-Notes-Notizbücher mit einem Klick freigeben. Wirkt sofort, ohne „Speichern“. */
+function notebookBox(a) {
+  const box = h('div', { id: 'notebook-box', style: 'display:none;gap:10px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:12px' });
+  const same = (x, y) => x.replace(/^["']|["']$/g, '').replace(/[\\/]+$/, '').toLowerCase() === y.replace(/[\\/]+$/, '').toLowerCase();
+  const draw = (st) => {
+    const rows = st.notebooks.map((nb) => {
+      const on = (a.extra_dirs || []).some((d) => same(d, nb.path));
+      const toggle = () => act(async () => {
+        const dirs = (a.extra_dirs || []).filter((d) => !same(d, nb.path));
+        if (!on) dirs.push(nb.path);
+        const saved = await api('PUT', '/api/agents/' + a.id, { extra_dirs: dirs });
+        a.extra_dirs = saved.extra_dirs;
+        const area = $('f-extra'); if (area) area.value = a.extra_dirs.join('\n');
+        toast(on ? t('Freigabe von „{0}“ beendet', nb.name) : t('„{0}“ ist freigegeben', nb.name));
+        draw(st);
+      });
+      return h('div', { class: 'row sp', style: 'gap:12px;align-items:flex-start' },
+        h('span', {}, h('b', {}, nb.name), h('span', { class: 'muted small', style: 'display:block;word-break:break-all' }, nb.path),
+          nb.cloud ? h('span', { class: 'muted small', style: 'display:block' }, t('Liegt in „{0}“: Änderungen werden auf deine anderen Geräte übertragen.', nb.cloud)) : null),
+        h('button', { class: on ? 'btn small' : 'btn small primary', onclick: toggle }, on ? t('Freigabe beenden') : t('Freigeben')));
+    });
+    box.replaceChildren(...[h('b', {}, t('Notizbücher von Lacuna Notes')),
+      h('span', { class: 'muted small' }, t('Ein freigegebenes Notizbuch kann der Agent lesen und beschreiben. Schreib ihm danach einfach, was er darin tun soll.')),
+      ...rows,
+      rows.length ? null : h('span', { class: 'muted small' }, t('Noch kein Notizbuch gefunden. Öffne es einmal in Lacuna Notes und komm dann hierher zurück.')),
+      a.permission === 1 ? h('span', { class: 'muted small' }, t('Dieser Agent darf nur lesen (Rechteklasse 1). Zum Schreiben wähle unter „Rechteklasse“ eine höhere.'))
+        : a.permission === 2 ? h('span', { class: 'muted small' }, t('Vor jeder Änderung fragt der Agent. Mit „Immer erlauben“ läuft der Rest des Chats ohne Rückfrage durch.')) : null].filter(Boolean));
+    box.style.display = 'grid';
+  };
+  api('GET', '/api/notebooks').then((st) => { if (st.installed) draw(st); }).catch(() => {});
+  return box;
+}

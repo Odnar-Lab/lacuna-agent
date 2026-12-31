@@ -21,6 +21,18 @@ Ein Agent hat einen Namen, ein Modell und eine von drei Rechteklassen. Er kann D
 
 Deine Nachrichten gehen verschlüsselt direkt an deinen eigenen Rechner, über dein privates Tailscale-Netz und geschützt mit Passwort oder Zugangsschlüssel.
 
+## Dazu passt: Lacuna Notes
+
+Ein aufgeräumtes Notizbuch für alle, die etwas planen: Seiten verlinken, Aufgaben abhaken und das ganze Vorhaben auf einem Board sehen. Deine Notizen sind gewöhnliche Dateien auf deinem Rechner. Gibst du dem Agenten den Notizordner frei, hilft er beim Sortieren und Planen.
+
+So leicht geht es (ab Lacuna Agent 0.6.3):
+
+1. Lege in Lacuna Notes ein Notizbuch an.
+2. Öffne in Lacuna Agent links „Agenten“, wähle einen Agenten und klicke beim Notizbuch auf „Freigeben“.
+3. Schreib ihm im Chat, was er tun soll, zum Beispiel: „Strukturiere das Notizbuch und erstelle Aufgaben und ein Board.“
+
+[Projektseite](https://odnar-lab.github.io/lacuna-notes/) · [GitHub](https://github.com/Odnar-Lab/lacuna-notes)
+
 ## Download
 
 1. Öffne das **[neueste Release](https://github.com/Odnar-Lab/lacuna-agent/releases/latest)**.

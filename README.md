@@ -21,6 +21,18 @@ An agent has a name, a model and one of three permission levels. It can read and
 
 Your messages travel encrypted straight to your own computer, over your private Tailscale network and protected by a password or access key.
 
+## Goes well with: Lacuna Notes
+
+A tidy notebook for anyone who plans things: link pages, tick off tasks and see the whole project on a board. Your notes are ordinary files on your computer. Share the notes folder with the agent and it helps you sort and plan.
+
+This is how easy it is (Lacuna Agent 0.6.3 or newer):
+
+1. Create a notebook in Lacuna Notes.
+2. In Lacuna Agent, open “Agents” on the left, choose an agent and click “Share” next to the notebook.
+3. Tell it in the chat what to do, for example: “Structure the notebook and create tasks and a board.”
+
+[Project page](https://odnar-lab.github.io/lacuna-notes/) · [GitHub](https://github.com/Odnar-Lab/lacuna-notes)
+
 ## Download
 
 1. Open the **[latest release](https://github.com/Odnar-Lab/lacuna-agent/releases/latest)**.

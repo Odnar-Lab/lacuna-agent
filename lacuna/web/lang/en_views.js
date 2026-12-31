@@ -1,5 +1,15 @@
 'use strict';
 I18N.add({
+  'Notizbücher von Lacuna Notes': 'Lacuna Notes notebooks',
+  'Ein freigegebenes Notizbuch kann der Agent lesen und beschreiben. Schreib ihm danach einfach, was er darin tun soll.': 'The agent can read and write a shared notebook. Then just tell it what to do there.',
+  'Freigeben': 'Share',
+  'Freigabe beenden': 'Stop sharing',
+  '„{0}“ ist freigegeben': '“{0}” is shared',
+  'Freigabe von „{0}“ beendet': 'Stopped sharing “{0}”',
+  'Liegt in „{0}“: Änderungen werden auf deine anderen Geräte übertragen.': 'Located in “{0}”: changes are copied to your other devices.',
+  'Noch kein Notizbuch gefunden. Öffne es einmal in Lacuna Notes und komm dann hierher zurück.': 'No notebook found yet. Open it once in Lacuna Notes, then come back here.',
+  'Dieser Agent darf nur lesen (Rechteklasse 1). Zum Schreiben wähle unter „Rechteklasse“ eine höhere.': 'This agent may only read (permission class 1). To let it write, choose a higher one under “Permission class”.',
+  'Vor jeder Änderung fragt der Agent. Mit „Immer erlauben“ läuft der Rest des Chats ohne Rückfrage durch.': 'The agent asks before every change. With “Always allow” the rest of the chat runs without asking.',
   'Wähle, wie es weitergehen soll. Chats, Agenten und Einstellungen bleiben in jedem Fall erhalten.': 'Choose how to continue. Chats, agents and settings are kept in every case.',
   'Automatisch aktualisieren': 'Update automatically',
   'Von Hand aktualisieren': 'Update by hand',

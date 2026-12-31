@@ -21,7 +21,7 @@ import subprocess
 import threading
 import time
 
-from . import backups, cmdcheck, docs, grep, groups, netguard, plat, render, sandbox, skills, store, websearch
+from . import backups, cmdcheck, docs, grep, groups, netguard, notebooks, plat, render, sandbox, skills, store, websearch
 from .i18n import tr
 
 MAX_OUT = 12000
@@ -221,7 +221,7 @@ class Ctx:
     def __init__(self, agent: dict, perm: int):
         ws = agent.get("workspace") or os.path.join(plat.user_dir(), "Arbeitsordner")
         os.makedirs(ws, exist_ok=True)
-        self.roots = [os.path.realpath(ws)] + [os.path.realpath(d) for d in agent.get("extra_dirs", []) if d]
+        self.roots = [os.path.realpath(ws)] + [os.path.realpath(notebooks.clean_path(d)) for d in agent.get("extra_dirs", []) if notebooks.clean_path(d)]
         self.perm = perm
         self.boxed = bool(agent.get("sandbox"))      # Sandbox: Datei-Werkzeuge bleiben auch in Klasse 3 in den Ordnern
         self.outside = False      # nur während eines vom Nutzer freigegebenen Aufrufs außerhalb (siehe execute)

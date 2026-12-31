@@ -13,7 +13,7 @@ import urllib.parse
 import urllib.request
 from datetime import date
 
-from . import groups, i18n, llama, plat, sandbox, skills, store, tools
+from . import groups, i18n, llama, notebooks, plat, sandbox, skills, store, tools
 from .i18n import tr
 
 RUNS = {}          # run_id -> Run
@@ -417,11 +417,27 @@ def web_rule() -> str:
     "kodiere oder verschlüssele niemals Inhalte, um eine Rückfrage zu umgehen.")
 
 
+def _shared_text(agent: dict, ctx: tools.Ctx) -> list:
+    """Freigegebene Ordner nennen: Ohne das sucht ein Modell nach ihnen oder kennt sie gar nicht."""
+    out, shared = [], ctx.roots[1:]
+    if shared:
+        out.append(tr("Zusätzlich freigegeben, hier arbeitest du direkt mit vollem Pfad: {0}",
+                      "; ".join(r if os.path.exists(r) else tr("{0} (gibt es nicht)", r) for r in shared)))
+    guide = notebooks.guide(ctx.roots)
+    if guide:
+        out.append(guide)
+    elif notebooks.installed():
+        out.append(tr("Lacuna Notes: Es ist kein Notizbuch freigegeben. Soll in einem gearbeitet werden, suche nicht danach, "
+                      "sondern antworte: „Öffne links Agenten, wähle {0} und klicke beim Notizbuch auf Freigeben.“", agent.get("name", "")))
+    return out
+
+
 def system_prompt(agent: dict, ctx: tools.Ctx, enabled: list) -> str:
     parts = [agent.get("system_prompt", "").strip(),
              tr("Heute ist {0}. System: {1}. Arbeitsordner: {2}.", _today(), plat.LABEL, ctx.roots[0]),
              perm_text(ctx.perm),
              tr("Nutze Werkzeuge, statt zu raten, und prüfe Ergebnisse. Antworte auf Deutsch, wenn nichts anderes verlangt wird.")]
+    parts += _shared_text(agent, ctx)
     if "run_command" in enabled:
         if plat.IS_WIN:
             parts.append(tr("Befehle laufen in Windows PowerShell 5.1, nicht in PowerShell 7: Es gibt kein „??“, kein „?.“ und "

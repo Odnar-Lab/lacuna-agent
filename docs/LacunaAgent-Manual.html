@@ -51,7 +51,7 @@
   <h1 class="first logo"><img src="images/logo.png" alt="Lacuna Agent"></h1>
   <p><b>Manual and Guide</b></p>
   <p>Features, usage and safety<br>for Windows, macOS and Linux</p>
-  <p class="small">Version 0.6.2 · December 2026</p>
+  <p class="small">Version 0.6.3 · December 2026</p>
 </div>
 
 <h2 class="nobreak">Contents</h2>
@@ -364,6 +364,11 @@
 <h2>File access</h2>
 <p>The <b>working folder</b> is the place where the agent works by default. Relative paths start from here. In levels 1 and 2, all file access is limited to the working folder and to <i>Additional shared folders and files</i>. Without the sandbox, level 3 may read anywhere. Writing outside these folders and to system paths asks.</p>
 <p>In no level may an agent enter the <b>Lacuna Agent data folder</b> (it contains configuration, keys, chats and the log). This is built in permanently.</p>
+
+<h2>Lacuna Notes notebooks</h2>
+<p><a href="https://odnar-lab.github.io/lacuna-notes/">Lacuna Notes</a> is the notebook by Odnar-Lab. Your pages are ordinary files in a folder. This is how you let an agent work in it:</p>
+<ol><li>Create a notebook in Lacuna Notes.</li><li>In Lacuna Agent, open “Agents” on the left, choose an agent and click “Share” next to the notebook.</li><li>Tell it in the chat what to do, for example: “Structure the notebook and create tasks and a board.”</li></ol>
+<p>Sharing takes effect at once and can be stopped in the same place. The agent then knows how pages, tasks and the board are built. If a notebook is missing from the list, open it once in Lacuna Notes. In level 1 the agent can only read, in level 2 it asks before every change. If the notebook is in OneDrive or another sync service, changes are copied to your other devices.</p>
 
 <h2>Internet</h2>
 <p>Here you switch <b>web search</b> and <b>fetching web pages</b> on for each agent. The search provider is chosen centrally under <i>Web search</i> (chapter 9).</p>

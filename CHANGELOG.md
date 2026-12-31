@@ -2,6 +2,15 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [0.6.3] - 2026-12-31
+
+### Neu
+- Notizbücher von Lacuna Notes lassen sich auf der Seite eines Agenten mit einem Klick freigeben. Der Agent weiß dann, wie Seiten, Aufgaben und Board aufgebaut sind.
+
+### Behoben
+- Ein freigegebener Pfad in Anführungszeichen („Als Pfad kopieren“ unter Windows) wirkte nicht und meldete nichts. Jetzt werden die Zeichen entfernt, und ein Pfad, den es nicht gibt, wird beim Speichern gemeldet.
+- Der Agent erfährt, welche zusätzlichen Ordner für ihn freigegeben sind.
+
 ## [0.6.2] - 2026-12-30
 
 ### Geändert

@@ -9,7 +9,7 @@ import sys
 import threading
 import urllib.parse
 
-from .. import agent as agentmod, backups, docs, groups, netguard, plat, privmark, store, tools
+from .. import agent as agentmod, backups, docs, groups, netguard, notebooks, plat, privmark, store, tools
 from ..i18n import tr
 from .base import ApiError, route
 
@@ -290,7 +290,7 @@ def _attach_paths(h, ag, paths, images, files):
         if tools._inside(rp, os.path.realpath(store.APPDIR)):
             raise ApiError(tr("Dateien aus dem Datenordner von Lacuna Agent sind gesperrt."), 403)
         ext = os.path.splitext(rp)[1].lower()
-        roots = [os.path.realpath(x) for x in [ag.get("workspace") or os.path.join(plat.user_dir(), "Arbeitsordner")] + list(ag.get("extra_dirs") or []) if x]
+        roots = [os.path.realpath(x) for x in [ag.get("workspace") or os.path.join(plat.user_dir(), "Arbeitsordner")] + [notebooks.clean_path(d) for d in ag.get("extra_dirs") or []] if x]
         if not any(tools._inside(rp, r) for r in roots) and rp not in new_roots:
             new_roots.append(rp)
         name = os.path.basename(rp)
