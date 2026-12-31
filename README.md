@@ -33,6 +33,12 @@ This is how easy it is (Lacuna Agent 0.6.3 or newer):
 
 [Project page](https://odnar-lab.github.io/lacuna-notes/) · [GitHub](https://github.com/Odnar-Lab/lacuna-notes)
 
+## Also new: Lacuna PDF
+
+Read, comment, sign, redact and arrange PDFs in a window of its own, on your computer. Free and without an account. An early version for Windows, with a German interface.
+
+[GitHub](https://github.com/Odnar-Lab/lacuna-pdf)
+
 ## Download
 
 1. Open the **[latest release](https://github.com/Odnar-Lab/lacuna-agent/releases/latest)**.
