@@ -593,6 +593,7 @@ I18N.add({
     'In der Sandbox ausführen (empfohlen)': 'Run in the sandbox (recommended)',
     'Befehle sehen nur den Arbeitsordner und haben kein Internet.': 'Commands only see the workspace folder and have no internet.',
     'Klasse 3 einschalten': 'Turn on class 3',
+    'Sandbox ausschalten': 'Turn off sandbox',
     'Achtung, Klasse 3: Der Agent arbeitet ohne Rückfrage. Skripte und Programme kann die Prüfung nicht durchschauen, sie können auch außerhalb des Arbeitsordners Dateien löschen oder überschreiben. Schutz bietet nur die Sandbox.': 'Warning, class 3: the agent works without asking. The check cannot see into scripts and programs, they can delete or overwrite files outside the workspace folder too. Only the sandbox protects you.',
     'Befehle und Datei-Werkzeuge sehen nur den Arbeitsordner und die zusätzlichen Ordner. Befehle haben ohne Freigabe kein Internet. Braucht der Agent mehr, fragt er jedes Mal nach.': 'Commands and file tools only see the workspace and the additional folders. Commands have no internet unless you allow it. If the agent needs more, it asks every time.',
     'Befehle und Dateizugriffe bleiben im Arbeitsordner. Befehle haben kein Internet.': 'Commands and file access stay in the workspace folder. Commands have no internet.',

@@ -2,6 +2,11 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [0.6.5] - 2027-01-01
+
+### Geändert
+- Die Warnung zur Rechteklasse 3 erscheint als Fenster, das bestätigt werden muss, auch beim Ausschalten der Sandbox.
+
 ## [0.6.4] - 2027-01-01
 
 ### Geändert

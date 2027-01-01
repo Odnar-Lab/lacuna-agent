@@ -145,11 +145,9 @@ VIEWS.agents = async (main, id) => {
   const brTools = S.tools.filter((tl) => tl.kind === 'browser');
   const brOn = h('input', { type: 'checkbox', id: 'f-br-on', checked: brTools.some((tl) => a.tools && a.tools.includes(tl.name)) });
   // Warnung nur in den Einstellungen: Klasse 3 mit Befehlen und zugleich Internet oder Browser
-  const p3Box = h('div', { class: 'dangerbox' }, '⚠ ' + t('Achtung, Klasse 3: Der Agent arbeitet ohne Rückfrage. Skripte und Programme kann die Prüfung nicht durchschauen, sie können auch außerhalb des Arbeitsordners Dateien löschen oder überschreiben. Schutz bietet nur die Sandbox.'));
   const drawRisk = () => {
     const on = (n) => { const b = toolBoxes.find(([k]) => k === n); return !!(b && b[1].checked); };
     const perm3 = (document.querySelector('input[name=perm]:checked') || {}).value === '3';
-    p3Box.style.display = perm3 ? '' : 'none';
     riskBox.style.display = perm3 && on('run_command') && (on('web_search') || on('web_fetch') || brOn.checked) ? '' : 'none';
   };
   permBox.addEventListener('change', drawRisk);
@@ -191,6 +189,34 @@ VIEWS.agents = async (main, id) => {
   const drawSb = () => { sbDirs.style.display = sbOn.checked ? '' : 'none'; sbNetRow.style.display = sbOn.checked && sbState.net ? '' : 'none'; };
   sbOn.addEventListener('change', drawSb);
   drawSb();
+  // Klasse 3 ohne Sandbox: Warnung als Fenster, erst nach Bestätigung gilt die Auswahl. Abbrechen stellt den alten Stand her.
+  const permRadio = (v) => permBox.querySelector('input[value="' + v + '"]');
+  const warn3 = (offerSandbox, ok) => {
+    const box = h('input', { type: 'checkbox', checked: true });
+    return dialog((close) => [
+      h('h2', {}, t('Ohne Rückfragen arbeiten?')),
+      h('p', {}, t('„{0}“ führt Befehle dann selbstständig aus.', $('f-name').value)),
+      h('div', { class: 'dangerbox', style: 'margin-bottom:10px' }, '⚠ ' + t('Achtung, Klasse 3: Der Agent arbeitet ohne Rückfrage. Skripte und Programme kann die Prüfung nicht durchschauen, sie können auch außerhalb des Arbeitsordners Dateien löschen oder überschreiben. Schutz bietet nur die Sandbox.')),
+      offerSandbox ? h('label', { class: 'chk', style: 'align-items:flex-start' }, box, h('span', {}, h('b', {}, t('In der Sandbox ausführen (empfohlen)')),
+        h('span', { class: 'muted small', style: 'display:block' }, t('Befehle und Dateizugriffe bleiben im Arbeitsordner. Befehle haben kein Internet.')))) : null,
+      h('div', { class: 'row', style: 'justify-content:flex-end;gap:8px;margin-top:14px' },
+        h('button', { class: 'btn', onclick: () => close(null) }, t('Abbrechen')),
+        h('button', { class: 'btn primary danger', onclick: () => close({ sandbox: offerSandbox && box.checked }) }, ok))]);
+  };
+  let perm = a.permission;
+  permBox.addEventListener('change', async () => {
+    const next = +permBox.querySelector('input:checked').value;
+    if (next === 3 && perm !== 3 && !sbOn.checked) {
+      const go = await warn3(sbState.ok, t('Klasse 3 einschalten'));
+      if (!go) { permRadio(perm).checked = true; drawRisk(); return; }
+      if (go.sandbox) { sbOn.checked = true; drawSb(); }
+    }
+    perm = next;
+  });
+  sbOn.addEventListener('change', async () => {
+    if (sbOn.checked || perm !== 3) return;
+    if (!await warn3(false, t('Sandbox ausschalten'))) { sbOn.checked = true; drawSb(); }
+  });
   const sbBox = h('div', { id: 'sandbox-box', style: 'display:grid;gap:8px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:12px' },
     h('label', { class: 'chk', style: 'align-items:flex-start' }, sbOn, h('span', {}, h('b', {}, t('Sandbox')),
       h('span', { class: 'muted small', style: 'display:block' }, t('Befehle und Datei-Werkzeuge sehen nur den Arbeitsordner und die zusätzlichen Ordner. Befehle haben ohne Freigabe kein Internet. Braucht der Agent mehr, fragt er jedes Mal nach.')))),
@@ -198,22 +224,6 @@ VIEWS.agents = async (main, id) => {
     sbState.ok && !sbState.net ? h('div', { class: 'muted small' }, sbState.net_reason) : null,
     sbState.ok ? null : h('div', { class: 'warnbox', style: 'margin-top:0' }, sbState.reason + ' ' + (a.sandbox ? t('Solange die Sandbox eingeschaltet ist, führt der Agent hier keine Befehle aus.') : t('Befehle laufen auf diesem Rechner ohne Sandbox.'))));
   const save = () => act(async () => {
-    // Beim Wechsel auf Klasse 3 die Sandbox anbieten
-    const perm = +document.querySelector('input[name=perm]:checked').value;
-    if (perm === 3 && a.permission !== 3 && !sbOn.checked && sbState.ok) {
-      const box = h('input', { type: 'checkbox', checked: true });
-      const go = await dialog((close) => [
-        h('h2', {}, t('Ohne Rückfragen arbeiten?')),
-        h('p', {}, t('„{0}“ führt Befehle dann selbstständig aus.', $('f-name').value)),
-        h('div', { class: 'dangerbox', style: 'margin-bottom:10px' }, '⚠ ' + t('Achtung, Klasse 3: Der Agent arbeitet ohne Rückfrage. Skripte und Programme kann die Prüfung nicht durchschauen, sie können auch außerhalb des Arbeitsordners Dateien löschen oder überschreiben. Schutz bietet nur die Sandbox.')),
-        h('label', { class: 'chk', style: 'align-items:flex-start' }, box, h('span', {}, h('b', {}, t('In der Sandbox ausführen (empfohlen)')),
-          h('span', { class: 'muted small', style: 'display:block' }, t('Befehle und Dateizugriffe bleiben im Arbeitsordner. Befehle haben kein Internet.')))),
-        h('div', { class: 'row', style: 'justify-content:flex-end;gap:8px;margin-top:14px' },
-          h('button', { class: 'btn', onclick: () => close(false) }, t('Abbrechen')),
-          h('button', { class: 'btn primary', onclick: () => close(true) }, t('Klasse 3 einschalten')))]);
-      if (!go) return;
-      sbOn.checked = box.checked; drawSb();
-    }
     const names = toolBoxes.filter(([, c]) => c.checked).map(([n]) => n);
     if (brOn.checked) names.push(...brTools.map((tl) => tl.name));
     const tRaw = $('f-temp').value.trim().replace(',', '.');
@@ -244,7 +254,7 @@ VIEWS.agents = async (main, id) => {
     h('div', { class: 'grid2' }, field(t('Name'), v('name', a.name)), field(t('Symbol'), emojiField(a.emoji)), field(t('Anbieter'), provSel), modelBox), warnBox,
     notebookBox(a),
     sec('perm', 'shield', t('Rechteklasse'), t('Legt fest, was der Agent ohne Rückfrage tun darf.'), permName, permBox,
-      p3Box, riskBox, sbBox,
+      riskBox, sbBox,
       h('p', { class: 'muted small' }, t('Bei Fernzugriff wird Klasse 3 wie Klasse 2 behandelt, solange das in den Einstellungen so gewählt ist.'))),
     sec('beh', 'gauge', t('Verhalten'), t('Denktiefe, Temperatur, Kontextgröße und Schrittgrenze.'), behSum,
     h('div', { class: 'grid2' },
