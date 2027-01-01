@@ -327,7 +327,7 @@ function isDark() {
 function applyIcon() {
   const src = '/icon-' + (isDark() ? 'dark' : 'light') + '.png?v=3';
   document.querySelectorAll('#rail .brand img').forEach((i) => { i.src = src; });
-  const l = document.querySelector('link[rel=icon]'); if (l) l.href = '/icon-light.png?v=4';      // Tab und Taskleiste immer mit dem hellen Symbol
+  const l = document.querySelector('link[rel=icon]'); if (l) l.href = '/icon-light.png?v=5';      // Tab und Taskleiste immer mit dem hellen Symbol
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyIcon);
 applyTheme(); applyIcon();

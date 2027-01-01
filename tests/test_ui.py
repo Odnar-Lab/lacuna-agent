@@ -66,6 +66,7 @@ class UiTests(unittest.TestCase):
 
         def setup(c):
             c["language"] = "de"
+            c["providers"] = [p for p in c["providers"] if p["id"] != "mock"]      # andere Testdateien hinterlassen einen gleichnamigen
             c["providers"].append({"id": "mock", "name": "Mock", "type": "openai", "api_key": "", "models": ["m"],
                                    "base_url": "http://127.0.0.1:%d" % cls.model.server_address[1]})
             c["agents"] = [dict(store.agent_defaults(), **a, provider="mock", model="m") if "provider" not in a else {**store.agent_defaults(), **a}]
