@@ -25,7 +25,7 @@ import urllib.parse
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer as _TServer
 
-from . import __version__, backups, browser, hw, i18n, llama, plat, sandbox, store, updates
+from . import __version__, backups, browser, download, hw, i18n, llama, plat, recommend, sandbox, store, updates
 from .i18n import tr
 
 
@@ -529,6 +529,9 @@ def serve(port: int = 0, open_browser: bool = True, window: bool = False) -> Non
         except OSError:
             raise SystemExit(tr("Port {0} ist belegt. In {1} lässt sich ein anderer Port einstellen.", port, store.CONFIG_PATH))
     srv.daemon_threads = True
+    threading.Thread(target=hw.graphics_once, daemon=True).start()      # Grafikkarte: einmal beim Start lesen
+    threading.Thread(target=REMOTE.refresh, daemon=True).start()          # Tailscale fragen, bevor die Einstellungen es brauchen
+    recommend.preload(download.hf_trending)     # Modell-Empfehlungen: nur hier, einmal je Programmstart
     browser.OWN_PORTS.add(port)            # auch mit --port: Dort hat kein Agentenbrowser etwas zu suchen
     if threading.current_thread() is threading.main_thread():
         import signal

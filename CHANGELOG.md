@@ -2,6 +2,16 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [0.6.6] - 2027-01-01
+
+### Geändert
+- Empfehlungen in drei Tempo-Gruppen (Schnell, Flüssig, Mit Wartezeit), höchstens ein Modell pro Familie. Das Tempo richtet sich nach der Grafikkarte des Rechners, gemessene Werte haben Vorrang.
+- Empfehlungsliste, Grafikkarte und Tailscale werden beim Programmstart gelesen. Die Seiten warten nicht mehr darauf und auch nicht auf den Modellserver.
+- Eigene Chat-Blasen folgen der Akzentfarbe.
+
+### Behoben
+- Der Fenstertitel „Freigabe nötig“ blieb stehen, obwohl nichts mehr freizugeben war.
+
 ## [0.6.5] - 2027-01-01
 
 ### Geändert

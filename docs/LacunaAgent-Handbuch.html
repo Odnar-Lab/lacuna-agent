@@ -51,7 +51,7 @@
   <h1 class="first logo"><img src="bilder/logo.png" alt="Lacuna Agent"></h1>
   <p><b>Handbuch und Anleitung</b></p>
   <p>Funktionen, Bedienung und Sicherheit<br>für Windows, macOS und Linux</p>
-  <p class="small">Version 0.6.5 · Januar 2027</p>
+  <p class="small">Version 0.6.6 · Januar 2027</p>
 </div>
 
 <h2 class="nobreak">Inhalt</h2>
@@ -439,7 +439,7 @@
   <li><b>Dieses Gerät</b> zeigt Grafikkarte, Grafikspeicher, Arbeitsspeicher, Prozessor und freien Speicherplatz. Daraus leitet Lacuna Agent seine Empfehlungen ab und bewertet, wie gut das Gerät für Agenten geeignet ist (von „Sehr schwache Hardware“ bis „Sehr gut geeignet“). Bei schwacher Hardware klappt die Karte mit einer Warnung von selbst auf.</li>
   <li><b>llama.cpp</b> ist das Programm, das die Modelle ausführt. Lacuna Agent erkennt eine vorhandene Installation oder installiert das passende Paket selbst (CUDA oder Vulkan unter Windows und Linux, Metal unter macOS). Die Prüfsumme des Downloads wird kontrolliert.</li>
   <li><b>Lokaler Modellserver</b> zeigt, ob gerade ein Modell geladen ist. Es startet automatisch, sobald ein Agent es braucht, und wird nach einer einstellbaren Leerlaufzeit wieder freigegeben (Standard eine Stunde). Soll ein Modell schon bereitstehen, wenn du anfängst, wähle es unter <i>Einstellungen → Autostart</i> aus (siehe „Modell beim Start laden“ weiter unten).</li>
-  <li><b>Meine Modelle</b> listet alle gefundenen <code>.gguf</code>-Dateien, je Modell mit Eignung (schnell, läuft gut, langsam) und Geschwindigkeit in Token pro Sekunde: geschätzt aus Dateigröße und Gerät, nach <i>Automatisch optimieren</i> gemessen. Modelle aus LM Studio werden automatisch gefunden. Weitere Ordner trägst du unter „Pfade und Server-Einstellungen“ ein.</li>
+  <li><b>Meine Modelle</b> listet alle gefundenen <code>.gguf</code>-Dateien, je Modell mit Eignung (schnell, flüssig, mit Wartezeit) und Geschwindigkeit in Token pro Sekunde: geschätzt aus Dateigröße und Gerät, nach <i>Automatisch optimieren</i> gemessen. Modelle aus LM Studio werden automatisch gefunden. Weitere Ordner trägst du unter „Pfade und Server-Einstellungen“ ein.</li>
 </ul>
 
 <div class="box">
@@ -449,8 +449,8 @@
 </div>
 
 <h3>Empfohlene Modelle</h3>
-<p>Aus den aktuell beliebten Modellen auf Hugging Face zeigt Lacuna Agent die besten für dein Gerät. Ist Hugging Face nicht erreichbar, gilt eine feste Ersatzliste. Mit <i>Herunterladen</i> startet der Download (bei Bedarf samt llama.cpp). <b>Es wird nichts ohne deinen Klick geladen.</b></p>
-<p>Die Reihenfolge richtet sich nach <b>Leistungsfähigkeit und Geschwindigkeit</b>: Bei jedem Modell steht eine Schätzung in Token pro Sekunde. Sie ergibt sich aus der Speicherbandbreite von Grafikkarte und Arbeitsspeicher und ist ein Näherungswert, kein Messwert. Empfohlen wird das leistungsfähigste Modell, das mindestens flüssig (etwa 15 Token pro Sekunde) läuft. Bei Mixture-of-Experts-Modellen zählt der aktive Teil der Parameter. Ist das passende Modell schon installiert, steht es trotzdem oben, markiert mit „✓ installiert“, und ein Hinweis sagt es dir.</p>
+<p>Aus den aktuell beliebten Modellen auf Hugging Face zeigt Lacuna Agent, was auf deinem Gerät läuft. Die Liste wird beim Programmstart einmal geladen. Ist Hugging Face nicht erreichbar, gilt vorerst eine feste Ersatzliste. Mit <i>Herunterladen</i> startet der Download (bei Bedarf samt llama.cpp). <b>Es wird nichts ohne deinen Klick geladen.</b></p>
+<p>Die Modelle stehen in bis zu drei Gruppen, je nach Tempo: <b>Schnell</b> (ab 30 Token pro Sekunde), <b>Flüssig</b> (15 bis unter 30) und <b>Mit Wartezeit</b> (3 bis unter 15). Je Gruppe sind es höchstens drei Modelle und eines pro Modellfamilie. Leere Gruppen werden nicht angezeigt. Die Schätzung richtet sich nach Grafikkarte und Arbeitsspeicher deines Rechners und ist ein Näherungswert. Bei installierten Modellen zählt der gemessene Wert, sobald <i>Automatisch optimieren</i> gelaufen ist. Das empfohlene Modell ist markiert.</p>
 <p>Schlägt das Laden eines Modells fehl, erklärt Lacuna Agent in der Karte <i>Lokaler Modellserver</i> die wahrscheinliche Ursache in einfachen Worten (zum Beispiel fehlende Gewichte in einer veränderten Community-Datei, zu alte llama.cpp-Version oder zu wenig Speicher). Die genauen Meldungen von llama-server stehen hinter dem Knopf <i>Protokoll zeigen</i>, und die Fehlermeldung im Chat verweist darauf.</p>
 
 <h3>Modell beim Start laden</h3>

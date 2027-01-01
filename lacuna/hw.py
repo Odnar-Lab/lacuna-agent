@@ -402,6 +402,19 @@ def disk_free(path: str) -> int:
         return -1
 
 
+_once = {}
+_once_lock = threading.Lock()
+
+
+def graphics_once():
+    """Grafikkarten nur einmal je Programmlauf lesen (das dauert bis zu 2 s). Für Anzeige und Empfehlungen; Start und
+    Optimierung eines Modells messen den freien Grafikspeicher weiterhin frisch."""
+    with _once_lock:
+        if "gpu" not in _once:
+            _once["gpu"] = graphics()
+        return _once["gpu"]
+
+
 def snapshot() -> dict:
-    return {"gpu": graphics(), "ram": ram(), "cpu": cpu(), "power": power(), "ts": time.time(),
+    return {"gpu": graphics_once(), "ram": ram(), "cpu": cpu(), "power": power(), "ts": time.time(),
             "os": plat.NAME, "apple": apple_chip()}

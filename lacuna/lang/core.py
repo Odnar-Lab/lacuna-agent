@@ -63,6 +63,8 @@ EN = {
     "Das Suchmuster ist zu lang (höchstens 300 Zeichen).": "The search pattern is too long (300 characters at most).",
     "[Suche nach 25 s abgebrochen, bitte Ordner oder Dateifilter eingrenzen]": "[Search stopped after 25 s, please narrow the folder or file filter]",
     "\n[Abgebrochen: Die Ausgabe war größer als 4 MB]": "\n[Aborted: the output was larger than 4 MB]",
+    "Winzig, läuft fast überall. Für kurze, einfache Fragen.": "Tiny, runs almost anywhere. For short, simple questions.",
+    "Sehr klein und flott, auch ohne Grafikkarte.": "Very small and quick, even without a graphics card.",
     "Sehr klein und schnell, auch auf schwachen Rechnern. Für einfache Aufgaben.":
         "Very small and fast, even on weak computers. For simple tasks.",
     "Klein, versteht Bilder.": "Small, understands images.",

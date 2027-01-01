@@ -54,7 +54,7 @@ async function localTab(page) {
     h('div', { class: 'grid2', style: 'margin-top:12px' },
       h('div', {}, h('b', {}, t('Grafikkarte')),
         gpu ? (gpu.cards || [gpu]).map((c) => h('div', {}, c.name, h('span', { class: 'muted small' }, ' · ' + gb(c.total)))) : h('div', {}, apple ? t('{0} (GPU mit Metal)', apple) : t('Keine Grafikkarte erkannt')),
-        gpu ? h('div', { class: 'muted small' }, t('{0} frei von {1}', gb(gpu.free), gb(gpu.total)))
+        gpu ? null
           : apple ? h('div', { class: 'muted small' }, t('Teilt sich den Arbeitsspeicher mit dem Prozessor. Die Voreinstellung nutzt die GPU voll.'))
           : h('div', { class: 'muted small' }, t('Betrieb nur mit dem Prozessor'))),
       h('div', {}, h('b', {}, t('Arbeitsspeicher')), h('div', {}, t('{0} frei von {1}', gb(ram.free), gb(ram.total)))),
@@ -71,7 +71,10 @@ async function localTab(page) {
   let recCard = null;
   const rec = await api('GET', '/api/recommend').catch(() => null);
   if (rec) {
-    const FIT = { gut: ['ready', t('schnell')], geht: ['loading', t('läuft gut')], langsam: ['error', t('langsam')], zu_gross: ['stopped', t('zu groß')] };
+    const GROUPS = [
+      ['schnell', 'ready', t('Schnell'), t('Antwortet fast sofort.')],
+      ['gut', 'loading', t('Flüssig'), t('Die Antwort lässt sich flüssig mitlesen.')],
+      ['gruendlich', 'error', t('Mit Wartezeit'), t('Die Antwort braucht etwas Geduld.')]];
     const getModel = (e) => act(async () => {
       const r = await api('POST', '/api/recommend/get', { repo: e.repo });
       toast(t('Download gestartet: {0} ({1})', r.file, fmtBytes(r.size))); pollJobs();
@@ -82,17 +85,20 @@ async function localTab(page) {
       h('p', { class: 'muted small' }, [
         first ? t('Es ist noch kein lokales Modell vorhanden, ohne eines kann kein Agent denken.') : '',
         rec.mode === 'gpu' ? t('Die Auswahl richtet sich nach dem Grafikspeicher und dem Arbeitsspeicher.') : rec.mode === 'apple' ? t('Die Auswahl richtet sich nach dem gemeinsamen Speicher deines Macs.') : t('Die Auswahl richtet sich nach dem Arbeitsspeicher (keine Grafikkarte erkannt, es rechnet der Prozessor).'),
-        rec.live ? t('Die Liste stammt von den aktuell beliebten Modellen auf Hugging Face.') : t('Hugging Face war nicht erreichbar, es gilt eine feste Ersatzliste.'),
-        t('Gezeigt werden die besten {0} für dieses Gerät, bereits installierte sind markiert.', rec.items.length),
+        rec.live ? t('Die Liste stammt von den aktuell beliebten Modellen auf Hugging Face.') : t('Die Liste von Hugging Face liegt noch nicht vor, vorerst gilt eine feste Ersatzliste.'),
+        t('Gezeigt wird nur, was auf diesem Gerät läuft. Token pro Sekunde sagen, wie schnell die Antwort erscheint.'),
         t('Mit „Herunterladen“ wird bei Bedarf auch llama.cpp installiert. Es wird nichts ohne deinen Klick geladen.')].filter(Boolean).join(' ')),
       rec.have_best_match ? h('div', { class: 'okbox' }, t('Du nutzt bereits das stärkste Modell, das auf diesem Rechner brauchbar läuft.')) : null,
-      rec.low_ram ? h('div', { class: 'warnbox' }, t('⚠ Weniger als 6 GB Arbeitsspeicher: Lokale Modelle laufen hier nur sehr eingeschränkt. Ein Online-Anbieter ist wahrscheinlich die bessere Wahl.')) : null,
-      h('table', {}, rec.items.filter((e) => e.fit !== 'zu_gross').map((e) => h('tr', {},
-        h('td', {}, h('b', {}, e.name), e.recommended ? h('span', { class: 'badge', style: 'margin-left:6px' }, t('Empfehlung')) : null, e.installed ? h('span', { class: 'badge', style: 'margin-left:6px' }, t('✓ installiert')) : null, e.vision ? h('span', { class: 'badge', style: 'margin-left:6px' }, t('Bilder')) : null,
-          h('div', { class: 'muted small' }, e.text + ' ' + e.why)),
-        h('td', { class: 'nw' }, h('span', { class: 'pill ' + FIT[e.fit][0] }, FIT[e.fit][1])),
-        h('td', { class: 'muted nw' }, '≈ ' + gb(e.size)),
-        h('td', {}, h('button', { class: 'btn small recbtn' + (e.recommended ? ' primary' : ''), 'data-repo': e.repo, 'data-label': e.installed ? t('Erneut laden') : t('Herunterladen'), onclick: () => getModel(e) }, e.installed ? t('Erneut laden') : t('Herunterladen')))))));
+      !rec.have_best_match && rec.items.some((e) => e.recommended) ? h('div', { class: 'okbox' }, t('Dein Rechner kann KI-Modelle selbst ausführen. Zum Einstieg passt: {0}.', rec.items.find((e) => e.recommended).name)) : null,
+      rec.low_ram ? h('div', { class: 'muted small' }, t('Bei wenig Arbeitsspeicher passen kleine Modelle am besten. Für anspruchsvolle Aufgaben kannst du zusätzlich einen Online-Anbieter verbinden.')) : null,
+      GROUPS.filter(([g]) => rec.items.some((e) => e.group === g)).map(([g, color, title, hint]) => h('div', { style: 'margin-top:16px' },
+        h('div', {}, h('span', { class: 'pill ' + color }, title), h('span', { class: 'muted small', style: 'margin-left:8px' }, hint)),
+        h('table', {}, rec.items.filter((e) => e.group === g).map((e) => h('tr', {},
+          h('td', {}, h('b', {}, e.name), e.recommended ? h('span', { class: 'badge', style: 'margin-left:6px' }, t('Empfehlung')) : null, e.installed ? h('span', { class: 'badge', style: 'margin-left:6px' }, t('✓ installiert')) : null, e.vision ? h('span', { class: 'badge', style: 'margin-left:6px' }, t('Bilder')) : null,
+            h('div', { class: 'muted small' }, e.text)),
+          h('td', { class: 'muted nw' }, e.measured ? t('{0} Token/s gemessen', Math.round(e.tps)) : t('≈ {0} Token/s geschätzt', Math.round(e.tps))),
+          h('td', { class: 'muted nw' }, '≈ ' + gb(e.size)),
+          h('td', {}, h('button', { class: 'btn small recbtn' + (e.recommended ? ' primary' : ''), 'data-repo': e.repo, 'data-label': e.installed ? t('Erneut laden') : t('Herunterladen'), onclick: () => getModel(e) }, e.installed ? t('Erneut laden') : t('Herunterladen')))))))));
     recCard = h('details', { class: 'card' + (first ? ' firstrun' : ''), open: OPEN_PANELS.rec },
       h('summary', { class: 'sum' }, h('b', { style: 'font-size:16px' }, first ? t('Erste Einrichtung: ein Modell auswählen') : t('Empfohlene Modelle für dieses Gerät')),
         h('span', { class: 'muted small', style: 'margin-left:10px' }, t('passend zu Grafikspeicher und Arbeitsspeicher'))), recBody);
@@ -330,10 +336,10 @@ function setRunButton(b) {
 }
 
 /* Eignung und Geschwindigkeit: gemessen (nach der Optimierung) oder geschätzt aus Dateigröße und Gerät */
-const fitLabels = () => ({ gut: ['ready', t('schnell')], geht: ['loading', t('läuft gut')], langsam: ['error', t('langsam')], zu_gross: ['stopped', t('zu groß')] });
+const fitLabels = () => ({ gut: ['ready', t('schnell')], geht: ['loading', t('flüssig')], langsam: ['error', t('mit Wartezeit')], zu_gross: ['stopped', t('zu groß')] });
 function fitLine(m, o) {
   const g = o && o.gen ? Number(o.gen) : 0;      // gemessener Wert hat Vorrang vor der Schätzung
-  const lab = g ? (g >= 15 ? fitLabels().gut : g >= 8 ? fitLabels().geht : fitLabels().langsam) : fitLabels()[m.est_fit];
+  const lab = g ? (g >= 30 ? fitLabels().gut : g >= 15 ? fitLabels().geht : fitLabels().langsam) : m.est_tps ? fitLabels()[m.est_tps >= 30 ? 'gut' : m.est_tps >= 15 ? 'geht' : 'langsam'] : fitLabels()[m.est_fit];
   if (!lab) return null;
   const txt = o && o.gen ? t('{0} Token/s gemessen', num(o.gen)) : m.est_tps ? t('≈ {0} Token/s geschätzt', Math.round(m.est_tps)) : '';
   return h('div', { class: 'small', style: 'margin-top:6px', title: t('Die Schätzung stammt aus Dateigröße und Gerät. Nach „Automatisch optimieren“ steht hier der gemessene Wert.') },

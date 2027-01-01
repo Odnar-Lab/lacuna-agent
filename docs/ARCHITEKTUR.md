@@ -1,6 +1,6 @@
 # Architektur von Lacuna Agent
 
-Stand: Version 0.6.5. Diese Seite ist für Menschen gedacht, die den Code lesen oder ändern wollen. Alle Pfade gelten ab dem Stammordner des Projekts.
+Stand: Version 0.6.6. Diese Seite ist für Menschen gedacht, die den Code lesen oder ändern wollen. Alle Pfade gelten ab dem Stammordner des Projekts.
 
 ## Welche Datei macht was
 

@@ -334,12 +334,13 @@ applyTheme(); applyIcon();
 /* Akzentfarbe: frei wählbar, wird im Browser gemerkt. Abgeleitet werden die dunklere Variante, der helle Hintergrund und die Schriftfarbe darauf. */
 function applyAccent() {
   const c = localStorage.getItem('accent') || '', st = document.documentElement.style;
-  ['--accent', '--accent-strong', '--accent-weak', '--on-accent'].forEach((k) => st.removeProperty(k));
+  ['--accent', '--accent-strong', '--accent-weak', '--on-accent', '--user'].forEach((k) => st.removeProperty(k));
   if (!/^#[0-9a-f]{6}$/i.test(c)) return;
   const n = parseInt(c.slice(1), 16), lum = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
   st.setProperty('--accent', c);
   st.setProperty('--accent-strong', 'color-mix(in srgb, ' + c + ' 85%, #000)');
   st.setProperty('--accent-weak', 'color-mix(in srgb, ' + c + ' 16%, transparent)');
+  st.setProperty('--user', 'color-mix(in srgb, ' + c + ' 22%, transparent)');        // eigene Chat-Blasen
   st.setProperty('--on-accent', lum > 0.5 ? '#111111' : '#ffffff');
 }
 applyAccent();
@@ -507,7 +508,7 @@ let CH = null, stream = null, live = null;
 let BUSY = false, flushHook = null;
 const QUEUE = [];      // Nachrichten, die während einer laufenden Antwort eingereiht wurden: { text, att }
 const BASE_TITLE = document.title;
-function closeStream() { if (stream) { stream.close(); stream = null; } if (live) { live.done = true; clearInterval(live.timer); } live = null; }
+function closeStream() { document.title = BASE_TITLE; if (stream) { stream.close(); stream = null; } if (live) { live.done = true; clearInterval(live.timer); } live = null; }
 
 async function newChat(agentId) {
   const last = localStorage.getItem('agent');
@@ -1323,8 +1324,8 @@ function attach(runId, msgs, status, meter, setBusy, ag) {
           h('button', { class: 'btn small danger', onclick: () => decide(false, false) }, t('Ablehnen'))));
         break;
       }
-      case 'tool_running': L.cards[e.call_id] && L.cards[e.call_id].set('run'); setAct(t('Werkzeug läuft …')); break;
-      case 'tool_result': if (L.cards[e.call_id]) { L.cards[e.call_id].result(e.ok, e.text, e.media); L.cards[e.call_id].undo(e.undo); } setAct(t('Agent wertet das Ergebnis aus …')); break;
+      case 'tool_running': L.approval = null; document.title = BASE_TITLE; L.cards[e.call_id] && L.cards[e.call_id].set('run'); setAct(t('Werkzeug läuft …')); break;
+      case 'tool_result': L.approval = null; document.title = BASE_TITLE; if (L.cards[e.call_id]) { const old = L.cards[e.call_id].el.querySelector('.ap'); if (old) old.remove(); L.cards[e.call_id].result(e.ok, e.text, e.media); L.cards[e.call_id].undo(e.undo); } setAct(t('Agent wertet das Ergebnis aus …')); break;
       case 'error': msgs.append(errorBlock(e.text)); break;
       case 'done': break;
     }

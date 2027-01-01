@@ -103,7 +103,7 @@ def _local_models():
 def r_local_models(h):
     h.send_json({"models": _local_models(), "dirs": llama.model_dirs(), "download_dir": llama.download_dir(),
                  "devices": llama.devices_cached(),
-                 "status": llama.MANAGER.status(),
+                 "status": llama.MANAGER.view(),
                  "disk": {"models": hw.disk_free(llama.download_dir()), "app": hw.disk_free(store.APPDIR),
                           "app_dir": store.APPDIR}})
 
@@ -193,7 +193,7 @@ def r_local_stop(h):
 
 @route("GET", "/api/local/status")
 def r_local_status(h):
-    h.send_json(llama.MANAGER.status())
+    h.send_json(llama.MANAGER.view())
 
 
 @route("GET", "/api/local/log")
@@ -278,8 +278,10 @@ def r_hf_dl(h):
 
 @route("GET", "/api/recommend")
 def r_recommend(h):
-    cands = recommend.candidates(download.hf_trending)
-    h.send_json(dict(recommend.recommend(hw.snapshot(), cands, llama.scan_models()), live=all(c.get("live", True) for c in cands)))
+    cands = recommend.current(download.hf_trending)
+    profiles = store.get()["llama"]["profiles"]
+    mine = [dict(m, measured=((profiles.get(m["id"]) or {}).get("optimized") or {}).get("gen")) for m in llama.scan_models()]
+    h.send_json(dict(recommend.recommend(hw.snapshot(), cands, mine), live=all(c.get("live", True) for c in cands)))
 
 
 @route("POST", "/api/recommend/get")

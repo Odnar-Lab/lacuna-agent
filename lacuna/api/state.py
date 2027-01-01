@@ -57,7 +57,7 @@ def r_state(h):
     if not h.loopback:
         pub["remote"]["token"] = ""
     h.send_json({"version": __version__, "lang": i18n.lang(), "config": pub, "hw": {"os": plat.NAME},      # die Karten und Kerne holt die Seite Modelle über /api/hw: Die Abfrage dauert bis zu Sekunden
-                 "llama": llama.MANAGER.status(), "tools": tools.catalog(), "perm_classes": _perm_classes(), "sandbox": dict(zip(("ok", "reason"), sandbox.status()), net=sandbox.net_status()[0], net_reason=sandbox.net_status()[1]),
+                 "llama": llama.MANAGER.view(), "tools": tools.catalog(), "perm_classes": _perm_classes(), "sandbox": dict(zip(("ok", "reason"), sandbox.status()), net=sandbox.net_status()[0], net_reason=sandbox.net_status()[1]),
                  "presets": _presets(), "websearch_providers": websearch.providers(),
                  "skills": skills.list_skills(),
                  "local": h.loopback, "os": plat.NAME, "datadir": store.APPDIR if h.loopback else "",

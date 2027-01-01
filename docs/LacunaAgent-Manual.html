@@ -51,7 +51,7 @@
   <h1 class="first logo"><img src="images/logo.png" alt="Lacuna Agent"></h1>
   <p><b>Manual and Guide</b></p>
   <p>Features, usage and safety<br>for Windows, macOS and Linux</p>
-  <p class="small">Version 0.6.5 · January 2027</p>
+  <p class="small">Version 0.6.6 · January 2027</p>
 </div>
 
 <h2 class="nobreak">Contents</h2>
@@ -439,7 +439,7 @@
   <li><b>This device</b> shows graphics card, video memory, RAM, processor and free disk space. Lacuna Agent derives its recommendations from this and rates how well suited the device is for agents (from "Very weak hardware" to "Very well suited"). With weak hardware, the card expands by itself with a warning.</li>
   <li><b>llama.cpp</b> is the program that runs the models. Lacuna Agent detects an existing installation or installs the matching package itself (CUDA or Vulkan on Windows and Linux, Metal on macOS). The checksum of the download is verified.</li>
   <li><b>Local model server</b> shows whether a model is currently loaded. It starts automatically as soon as an agent needs it and is released again after an adjustable idle time (default one hour). If you want a model to be ready when you start, select it under <i>Settings → Autostart</i> (see "Load a model as soon as Lacuna Agent starts" further below).</li>
-  <li><b>My models</b> lists all <code>.gguf</code> files found, for each model with suitability (fast, runs well, slow) and speed in tokens per second: estimated from file size and device, measured after <i>Optimize automatically</i>. Models from LM Studio are found automatically. You enter additional folders under "Paths and server settings".</li>
+  <li><b>My models</b> lists all <code>.gguf</code> files found, for each model with suitability (fast, smooth, some waiting) and speed in tokens per second: estimated from file size and device, measured after <i>Optimize automatically</i>. Models from LM Studio are found automatically. You enter additional folders under "Paths and server settings".</li>
 </ul>
 
 <div class="box">
@@ -449,8 +449,8 @@
 </div>
 
 <h3>Recommended models</h3>
-<p>From the currently popular models on Hugging Face, Lacuna Agent shows the best ones for your device. If Hugging Face is not reachable, a fixed fallback list applies. <i>Download</i> starts the download (together with llama.cpp if needed). <b>Nothing is downloaded without your click.</b></p>
-<p>The order is based on <b>capability and speed</b>: Each model shows an estimate in tokens per second. It is derived from the memory bandwidth of the graphics card and RAM and is an approximation, not a measured value. The most capable model that runs at least fluently (about 15 tokens per second) is recommended. For Mixture-of-Experts models, the active part of the parameters counts. If the matching model is already installed, it still appears at the top, marked "✓ installed", and a note tells you so.</p>
+<p>From the currently popular models on Hugging Face, Lacuna Agent shows what runs on your device. The list is loaded once at program start. If Hugging Face is not reachable, a fixed fallback list applies for the time being. <i>Download</i> starts the download (together with llama.cpp if needed). <b>Nothing is downloaded without your click.</b></p>
+<p>The models are shown in up to three groups by speed: <b>Fast</b> (30 tokens per second and more), <b>Smooth</b> (15 to below 30) and <b>Some waiting</b> (3 to below 15). Each group holds at most three models and one per model family. Empty groups are not shown. The estimate follows the graphics card and RAM of your computer and is an approximation. For installed models the measured value counts once <i>Optimize automatically</i> has run. The recommended model is marked.</p>
 <p>If loading a model fails, Lacuna Agent explains the likely cause in plain words in the <i>Local model server</i> card (for example missing weights in a modified community file, a llama.cpp version that is too old or too little memory). The exact messages from llama-server are behind the <i>Show log</i> button, and the error message in the chat points to it.</p>
 
 <h3>Load a model at startup</h3>

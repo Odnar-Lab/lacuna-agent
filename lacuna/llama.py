@@ -498,6 +498,8 @@ class Manager:
         self.error = ""
         self.lock = threading.RLock()
         self._probe = (0.0, None)
+        self._seen = (0.0, None, None)          # letzte Antwort des Servers für die Oberfläche: (Zeit, Prozess und Port, Ergebnis)
+        self._looking = threading.Lock()
         self.key = secrets.token_hex(24)     # Zugangsschlüssel des eigenen llama-server: Webseiten im Browser kennen ihn nicht
         self._job = _make_job()
         atexit.register(self.stop)          # normales Beenden (macOS und Linux): Server mitbeenden
@@ -562,14 +564,47 @@ class Manager:
                 self.error = "" if code == 0 else tr("llama-server wurde beendet (Code {0}).", code) + self.explain(self.log_tail())
                 self.proc, self.model_id = None, None
             h = self._health()
-            if self.proc:
-                state = "ready" if h == "ok" else "loading"
-            elif h:
-                state = "extern"
-            else:
-                state = "error" if self.error else "stopped"
-            return {"state": state, "model_id": self.model_id, "error": self.error, "has_log": bool(self.error) and os.path.exists(LOG_PATH),
-                    "port": self.port(), "exe": find_exe(), "profile": self.profile}
+            self._seen = (time.time(), self._key(), h)
+            return self._state(h)
+
+    def _key(self) -> tuple:
+        proc = self.proc
+        return (proc.pid if proc else 0, self.port())
+
+    def _state(self, h) -> dict:
+        if self.proc:
+            state = "ready" if h == "ok" else "loading"
+        elif h:
+            state = "extern"
+        else:
+            state = "error" if self.error else "stopped"
+        return {"state": state, "model_id": self.model_id, "error": self.error, "has_log": bool(self.error) and os.path.exists(LOG_PATH),
+                "port": self.port(), "exe": find_exe(), "profile": self.profile}
+
+    def _look(self, key: tuple) -> None:
+        if not self._looking.acquire(blocking=False):
+            return
+        try:
+            res = self._probe_health(5 if key[0] else 0.4)
+            if res is None and key[0] and self._seen[1:] == (key, "ok"):
+                res = "ok"                      # beschäftigt, aber am Leben: nicht auf „lädt“ zurückspringen
+            self._seen = (time.time(), key, res)
+        finally:
+            self._looking.release()
+
+    def view(self) -> dict:
+        """Status für die Oberfläche: wartet nie auf den Modellserver und nie auf die Sperre. Gezeigt wird die letzte
+        Antwort, eine ältere als 2 s wird nebenher erneuert. Abläufe, die den genauen Stand brauchen, nutzen status()."""
+        proc = self.proc
+        if proc and proc.poll() is not None:
+            return self.status()                # Server hat sich beendet: sofort aufräumen und Fehler melden
+        key = self._key()
+        at, seen, h = self._seen
+        if seen != key:
+            h = None
+        if (seen != key or time.time() - at > 2) and not self._looking.locked():
+            threading.Thread(target=self._look, args=(key,), daemon=True).start()
+        return self._state(h)
 
     def start(self, model_id: str, profile: dict = None, vision: bool = False) -> None:
         with self.lock:

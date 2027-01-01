@@ -125,23 +125,38 @@ class DynamicRecommendTests(unittest.TestCase):
         self.assertIsNone(recommend._parse_candidate({"id": "unsloth/Foo-7B-Uncensored-GGUF"}))     # ausgefiltert
         self.assertIsNone(recommend._parse_candidate({"id": "unsloth/Foo-GGUF"}))                   # keine Größe erkennbar
 
-    def test_top8_always_shown_and_installed_marked(self):
+    def test_one_per_family_and_installed_marked(self):
         ids = ["unsloth/Qwen3-%dB-GGUF" % n for n in (1, 2, 3, 4, 6, 7, 8, 9, 10, 12)]
         cands = [recommend._parse_candidate({"id": i}) for i in ids]
         have = [{"name": "Qwen3-8B-Q4_K_M.gguf", "size": int(5.0 * 1024 ** 3)}]
         r = recommend.recommend(self.HW, cands, have)
-        self.assertEqual(len(r["items"]), 8)
-        self.assertTrue(next(i for i in r["items"] if i["name"] == "Qwen3 8B")["installed"])
-        self.assertFalse(next(i for i in r["items"] if i["name"] == "Qwen3 9B")["installed"])
-        best = next(i for i in r["items"] if i.get("recommended"))
-        self.assertFalse(best["installed"])                       # Empfehlung ist etwas Neues
+        keys = [(i["group"], recommend.family(i["name"])) for i in r["items"]]
+        self.assertEqual(len(keys), len(set(keys)))               # je Gruppe nur ein Modell pro Familie
+        self.assertTrue(recommend._rated(cands[6], self.HW, have)["installed"])       # 8B
+        self.assertFalse(recommend._rated(cands[7], self.HW, have)["installed"])      # 9B
+        self.assertEqual(sum(bool(i.get("recommended")) for i in r["items"]), 1)
 
     def test_fallback_when_offline(self):
-        recommend._cache.update(t=0.0, items=None)
+        recommend._cache.update(items=None)
+        calls = []
         def boom(tag):
+            calls.append(tag)
             raise OSError("offline")
         c = recommend.candidates(boom)
         self.assertTrue(c and all(e["live"] is False for e in c))
+        recommend.candidates(boom)                              # Fehlschlag wird nicht gemerkt: neuer Versuch
+        self.assertEqual(len(calls), 2)
+        with recommend._loading:                                # lädt gerade: sofort die feste Liste, kein Warten
+            self.assertFalse(recommend.candidates(boom)[0]["live"])
+        self.assertEqual(len(calls), 2)
+        def ok(tag):
+            calls.append(tag)
+            return [{"id": "unsloth/Qwen3.5-9B-GGUF"}]
+        good = recommend.candidates(ok)
+        self.assertIs(recommend.current(boom), good)            # einmal geklappt: nie wieder laden
+        self.assertIs(recommend.candidates(boom), good)
+        self.assertEqual(len(calls), 4)
+        recommend._cache.update(items=None)
 
 
 class CompanionFileTests(unittest.TestCase):
@@ -349,6 +364,50 @@ class RecommendSpeed0327(unittest.TestCase):
         r = recommend.recommend(self.LAPTOP, [self._cands()[3], self._cands()[2]], [])      # 14B dicht (langsam) gegen 9B
         best = next(i for i in r["items"] if i.get("recommended"))
         self.assertIn("9B", best["name"])
+
+    def test_groups_follow_hardware(self):
+        def card(gb_):
+            return {"gpu": {"name": "RTX", "total": gb_ * self.GB, "free": gb_ * self.GB}, "ram": {"total": 64 * self.GB}, "apple": None}
+        weak = recommend.recommend(self.LAPTOP, self._cands())["items"]
+        strong = recommend.recommend(card(24), self._cands())["items"]
+        big = lambda items: next(i for i in items if i["name"].startswith("Qwen4"))
+        self.assertEqual(big(weak)["group"], "gut")
+        self.assertEqual(big(strong)["group"], "schnell")
+        self.assertTrue(all(i["tps"] >= recommend.TPS_USABLE for i in weak + strong))
+        for g in recommend.GROUPS:
+            fams = [recommend.family(i["name"]) for i in strong if i["group"] == g]
+            self.assertEqual(len(fams), len(set(fams)))
+            self.assertLessEqual(len(fams), recommend.PER_GROUP)
+
+    def test_measured_speed_beats_estimate(self):
+        have = [{"name": "Qwen4-35B-A3B-IQ4_XS", "size": 20 * self.GB, "measured": 45.0}]
+        e = recommend.recommend(self.LAPTOP, self._cands(), have)["items"][0]
+        self.assertTrue(e["measured"])
+        self.assertEqual((e["group"], e["tps"]), ("schnell", 45.0))
+
+    def test_speed_depends_on_the_users_card(self):
+        bw = recommend.card_bandwidth
+        self.assertEqual(bw("NVIDIA GeForce RTX 4070 Laptop GPU"), 256)
+        self.assertEqual(bw("NVIDIA GeForce RTX 4070 Ti SUPER"), 672)
+        self.assertEqual(bw("NVIDIA GeForce GTX 1060 6GB"), 192)
+        self.assertEqual(bw("AMD Radeon RX 7800 XT"), 624)
+        self.assertEqual(bw("Intel(R) Arc(TM) A770 Graphics"), 512)
+        self.assertEqual(bw("NVIDIA RTX A4000"), recommend.BW_UNKNOWN_DESKTOP)
+        self.assertEqual(bw("AMD Radeon RX 7600M XT"), recommend.BW_UNKNOWN_DESKTOP)
+        self.assertEqual(recommend.gpu_bandwidth({"cards": [{"name": "RTX 4090"}, {"name": "RTX 3060"}]}), 360)
+        model = {"q4": 5.4, "kind": "dense", "params": 9}
+        old, new = (recommend.speed(model, {"gpu": {"name": n, "total": 8 * self.GB}, "ram": {"total": 32 * self.GB}})
+                    for n in ("GeForce GTX 1070", "GeForce RTX 5060"))
+        self.assertLess(old, new)
+
+    def test_variant_speed_and_old_version_do_not_leak(self):
+        self.assertEqual(recommend.model_key("Qwen4-35B-A3B-IQ4_XS.gguf"), "qwen435ba3b")
+        have = [{"name": "Qwen4-35B-A3B-Uncensored-Heretic-v3-UD-IQ4_XS-00001-of-00002.gguf", "size": 30 * self.GB, "measured": 38.0}]
+        old = recommend._parse_candidate({"id": "unsloth/Qwen3.6-35B-A3B-GGUF"})
+        items = recommend.recommend(self.LAPTOP, self._cands() + [old], have)["items"]
+        new = next(i for i in items if i["name"] == "Qwen4 35B A3B")
+        self.assertFalse(new["installed"] or new["measured"])
+        self.assertNotIn("Qwen3.6 35B A3B", [i["name"] for i in items])
 
     def test_load_error_gets_plain_explanation(self):
         log = "E llama_model_load: error loading model: check_tensor_dims: tensor 'blk.24.attn_q.weight' not found"
